@@ -1,36 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="飕飕丨个人导航  简单实用的个人导航网页，收录几个够用的网站；可以实现多引擎搜索，如百度，谷歌，必应">
     <meta name="keywords" content="导航,简单实用的导航,多搜索引擎,谷歌,百度,必应，...">
     <meta name="generator" content="Sousou 丨 2021.11.27">
     <link rel="shortcut icon" href="img/icon-black.png">
     <link rel="stylesheet" href="css/semantic.min.css">
-    <link rel="stylesheet" href="css/m_dh.style.css">
-	
-
-    <style type="text/css">
-    body,td,th {
-    font-family: Lato, "Helvetica Neue", Arial, Helvetica, sans-serif;
-	}
-	body {
-	/* 加载背景图 */
-	background-image: url("img/icon-bg6.png");
-	/* 背景图垂直、水平均居中 */
-	background-position: center center;
-	/* 背景图不平铺 */
-	background-repeat: no-repeat;
-	/* 当内容高度大于图片高度时，背景图像的位置相对于viewport固定 */
-	background-attachment: fixed;
-	/* 让背景图基于容器大小伸缩 */
-	background-size: cover;
-	/* 设置背景颜色，背景图加载过程中会显示背景色 */
-	background-color: #ffffff;
-	}
-	</style>
+    <link rel="stylesheet" href="css/m_dh.style.css?v=20261231l">
 
 <title>飕飕丨个人导航</title>
+    <meta name="theme-color" content="#111116" id="themeColor">
+    <script>
+    // 首屏主题判定：在样式渲染前写入 data-theme，避免闪屏
+    (function () {
+        var mode = 'system';
+        var theme = 'dark';
+        try {
+            var saved = localStorage.getItem('sousou-theme');
+            if (saved === 'light' || saved === 'dark' || saved === 'auto' || saved === 'system') {
+                mode = saved;
+            }
+            if (mode === 'light' || mode === 'dark') {
+                theme = mode;
+            } else if (mode === 'auto') {
+                var h = new Date().getHours();
+                theme = (h >= 6 && h < 18) ? 'light' : 'dark';
+            } else if (window.matchMedia) {
+                theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+        } catch (e) {
+            theme = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-theme-mode', mode);
+
+        // 背景图：本地预设写 data-bg，网络图片直接注入 CSS 变量，首屏即生效
+        var bg = 'default';
+        var bgUrl = '';
+        try {
+            var savedBg = localStorage.getItem('sousou-bg');
+            if (savedBg === 'wp1' || savedBg === 'wp2' || savedBg === 'wp3') {
+                bg = savedBg;
+            } else if (savedBg === 'custom') {
+                bgUrl = localStorage.getItem('sousou-bg-url') || '';
+                bg = bgUrl ? 'custom' : 'default';
+            }
+        } catch (e) {
+            bg = 'default';
+        }
+        document.documentElement.setAttribute('data-bg', bg);
+        if (bg === 'custom') {
+            var absBgUrl = bgUrl;
+            try {
+                absBgUrl = new URL(bgUrl, document.baseURI).href;
+            } catch (e) {
+                absBgUrl = bgUrl;
+            }
+            document.documentElement.style.setProperty('--bg-photo', 'url(' + JSON.stringify(absBgUrl) + ')');
+            document.documentElement.style.setProperty('--bg-veil', 'var(--bg-veil-photo)');
+        }
+    })();
+    </script>
     <script src="js/jquery.min.js"></script>
 
 <!--
@@ -87,80 +119,99 @@ window.addEventListener('keydown', function(e) {
 <body id="killie" >
 <!--使用了Semantic-UI进行美化-->
 
-<div class="ui inverted menu borderless">
-    <div class="ui container">
-        <span class="header item">
-            <img class="logo" src="img/icon-zhuyetubiao6.png">
-			<style>
-			.light{
-   			 	font-size: 15px;
-    			color: #FDFDFD;
-    			text-shadow: 0 0 0.5em #FC2525, 0 0 0.2em #DD7375;
-			} 
-			</style>
-			<div class="light">导航页</div>    
+<div class="ui inverted menu borderless site-menu">
+    <div class="ui container menu-inner">
+        <div class="brand">
+            <img class="logo" src="img/icon-zhuyetubiao6.png" alt="Sousou 徽标">
+            <span class="light">导航页</span>
+            <a href="https://sousouxu.github.io/tool.html" class="menu-link light" target="_blank" rel="noopener">电子工具集</a>
+        </div>
+        <div id="times" class="light1"></div>
+        <div class="menu-actions">
+            <a class="ui item right floated menu-user" id="goDonate">
+                <span class="light">Angus</span>
+            </a>
+            <div class="settings-wrap">
+                <button type="button" class="settings-btn" id="settingsToggle" aria-label="设置" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="settingsPanel" title="设置">
+                    <svg class="settings-icon" viewBox="0 0 24 24" width="19" height="19" fill="none"
+                         stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.63.72 1.09 1.51 1H21a2 2 0 1 1 0 4h-.09c-.79 0-1.37.46-1.51 1z"></path>
+                    </svg>
+                </button>
+                <div class="settings-panel" id="settingsPanel" aria-label="设置" hidden>
+                    <div class="settings-heading">主题模式</div>
+                    <div class="theme-switch" role="group" aria-label="主题模式">
+                        <button type="button" class="theme-btn" data-mode="light" aria-pressed="false" title="始终使用白天模式">
+                            <span class="theme-btn-text">白天</span>
+                            <span class="theme-btn-hint">始终浅色</span>
+                        </button>
+                        <button type="button" class="theme-btn" data-mode="dark" aria-pressed="false" title="始终使用黑夜模式">
+                            <span class="theme-btn-text">黑夜</span>
+                            <span class="theme-btn-hint">始终深色</span>
+                        </button>
+                        <button type="button" class="theme-btn" data-mode="auto" aria-pressed="false" title="自动：06:00–18:00 显示白天，其余时间显示黑夜">
+                            <span class="theme-btn-text">自动</span>
+                            <span class="theme-btn-hint">按时段切换</span>
+                        </button>
+                        <button type="button" class="theme-btn" data-mode="system" aria-pressed="false" title="跟随系统的浅色 / 深色设置">
+                            <span class="theme-btn-text">跟随系统</span>
+                            <span class="theme-btn-hint">同步系统设置</span>
+                        </button>
+                    </div>
 
-        <a href="https://sousouxu.github.io/tool.html" class="item" target="_blank"><style>
-		.light{
-   			 	font-size: 15px;
-    			color: #FDFDFD;
-    			text-shadow: 0 0 0.5em #FC2525, 0 0 0.2em #DD7375;
-			} 
-		</style>
-		<div class="light">电子工具集</div>
-		</a>
-		</span>
-		
-	<style>
-    .light1{
-			margin:10px auto;
-    		/*border: 5px double green;*/
-    		width: 400px;
-    		height: 50px;
-    		line-height: 50px;
-    		text-align: center;
-    		font: bold;
-   			font-size: 15px;
-    		color: #FDFDFD;
-    		text-shadow: 0 0 0.5em #FC2525, 0 0 0.2em #DD7375;
-	} 
-    </style>
-    <div id="times" class="light1">
-    </div>
-    <script type="text/javascript">
-        function getD1() {
-            //当前时间
-            var date = new Date();
-            //格式化
-            var d1 = date.toLocaleString();
-            //获取div
-            var div1 = document.getElementById("times");
-            div1.innerHTML = d1;
-        }
-        //使用定时器实现每一秒写一次时间
-        setInterval("getD1();",1000);   
-    </script>
- 			
-    <a class="ui item right floated" id="goDonate">
-        <style>
-        .light{
-   			font-size: 15px;
-    		color: #FDFDFD;
-    		text-shadow: 0 0 0.5em #FC2525, 0 0 0.2em #DD7375;
-	    } </style>
-	<div class="light"> Angus </div>
-    </a>
-	</div>
-	</div>
-
-<div class="ui main container">
-    <img src="img/zhijianhuajianghu4.png" height="100" class="centerlog" >
-    <div class="ui search">
-        <div class="ui input">
-            <input id="search" name="wd" class="prompt" placeholder="" type="text" autofocus="autofocus">
+                    <div class="settings-heading settings-heading--sub">背景图</div>
+                    <div class="bg-switch" role="group" aria-label="本地背景图">
+                        <button type="button" class="bg-btn" data-bg="default" aria-pressed="false" title="默认背景">
+                            <span class="bg-thumb bg-thumb--default" aria-hidden="true"></span>
+                            <span class="bg-btn-text">默认</span>
+                        </button>
+                        <button type="button" class="bg-btn" data-bg="wp1" aria-pressed="false" title="墨影山水壁纸">
+                            <span class="bg-thumb bg-thumb--wp1" aria-hidden="true"></span>
+                            <span class="bg-btn-text">墨影山水</span>
+                        </button>
+                        <button type="button" class="bg-btn" data-bg="wp2" aria-pressed="false" title="霓虹夜江湖壁纸">
+                            <span class="bg-thumb bg-thumb--wp2" aria-hidden="true"></span>
+                            <span class="bg-btn-text">霓虹夜江湖</span>
+                        </button>
+                        <button type="button" class="bg-btn" data-bg="wp3" aria-pressed="false" title="流云丝雾壁纸">
+                            <span class="bg-thumb bg-thumb--wp3" aria-hidden="true"></span>
+                            <span class="bg-btn-text">流云丝雾</span>
+                        </button>
+                    </div>
+                    <div class="bg-url-row" id="bgUrlRow">
+                        <input type="url" class="bg-url-input" id="bgUrlInput" placeholder="粘贴网络图片链接 https://..." aria-label="网络图片链接" autocomplete="off" spellcheck="false">
+                        <button type="button" class="bg-url-apply" id="bgUrlApply">应用</button>
+                    </div>
+                    <div class="bg-url-hint" id="bgUrlHint">也可粘贴任意可直链访问的网络图片地址</div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-    <div class="ui sbuttons">
+<script type="text/javascript">
+    function getD1() {
+        //当前时间
+        var date = new Date();
+        //格式化
+        var d1 = date.toLocaleString();
+        //获取div
+        var div1 = document.getElementById("times");
+        div1.innerHTML = d1;
+    }
+    //使用定时器实现每一秒写一次时间
+    setInterval("getD1();",1000);
+</script>
+
+<div class="ui main container">
+    <img src="img/zhijianhuajianghu4.png" class="centerlog" alt="执剑话江湖">
+    <div class="ui search" role="search">
+        <div class="ui input">
+            <input id="search" name="wd" class="prompt" placeholder="" type="text" autofocus="autofocus" autocomplete="off" spellcheck="false" aria-label="输入搜索关键词">
+    </div>
+</div>
+    <div class="ui sbuttons" role="group" aria-label="选择搜索引擎">
         <button class="ui button" id="google" >
             谷歌
         </button>
@@ -478,6 +529,8 @@ var _hmt = _hmt || [];
 </script>
 <!--搜索引擎-->
 <script src="js/search.js"></script>
+<!--主题切换：白天 / 黑夜 / 自动 / 跟随系统-->
+<script src="js/theme.js?v=20261231i"></script>
 <!--
 <script>
     $(document).ready(function () {
@@ -509,8 +562,17 @@ var _hmt = _hmt || [];
         "<div class=\"ui red basic cancel inverted button\">Back</div></div></div>";
 </script>
 -->
-<!--引入不蒜子计数-->
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!--引入不蒜子计数（显式 https，避免本地 file:// 预览时协议相对地址失效）-->
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<script>
+    // 脚本或 JSONP 被拦截 / 本地预览时，避免显示空白的“访问量：”
+    setTimeout(function () {
+        var pv = document.getElementById('busuanzi_value_site_pv');
+        if (pv && !pv.textContent.trim()) {
+            pv.textContent = '—';
+        }
+    }, 6000);
+</script>
 <script type="text/javascript">var OriginTitile = document.title;
 var titleTime;
 document.addEventListener('visibilitychange',
