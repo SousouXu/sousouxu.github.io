@@ -175,9 +175,56 @@ input {
 
 .side-head {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+/* 侧栏顶部工具行：左「返回导航页」、右「隐藏菜单」 */
+.side-tools {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+}
+
+/* 返回导航页图标（侧栏内 / 顶栏左端共用） */
+.back-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: var(--chip-bg);
+    color: var(--text-dim);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background-color 0.25s, transform 0.25s var(--ease);
+}
+
+.back-btn:hover {
+    color: var(--text);
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+}
+
+.back-btn:active {
+    transform: scale(0.94);
+}
+
+.back-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 顶栏版本默认隐藏：仅侧栏收起（桌面）或抽屉模式（移动端）时显示在界面左上角 */
+.top-back {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
 }
 
 .brand {
@@ -773,6 +820,10 @@ html[data-theme="light"] .theme-ico.is-moon {
     html.side-collapsed .workspace {
         margin-left: 0;
     }
+
+    html.side-collapsed .top-back {
+        display: grid;
+    }
 }
 
 /* ---------- 铺满模式：iframe 撑满工作区高度（如鼠绘板） ---------- */
@@ -826,6 +877,10 @@ body.toolset-fill .workspace-foot {
     }
 
     .side-close {
+        display: grid;
+    }
+
+    .top-back {
         display: grid;
     }
 

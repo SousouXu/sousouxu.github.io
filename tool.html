@@ -10,12 +10,20 @@
     <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
     <!--首屏同步：主题、背景与侧边栏折叠状态（与 index.html / office.html 共用）-->
     <script src="js/theme-boot.js?v=20270101c"></script>
-    <link rel="stylesheet" href="css/tool.css?v=20270101d">
+    <link rel="stylesheet" href="css/tool.css?v=20270101e">
 </head>
 <body data-toolset="ee">
     <!-- 左侧：工具菜单 -->
     <aside class="sidebar" id="sidebar" aria-label="电子工具菜单">
         <div class="side-head">
+            <div class="side-tools">
+                <a class="back-btn" href="index.html" aria-label="返回导航页" title="返回导航页">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+                </a>
+                <button type="button" class="side-close" id="sideClose" aria-label="关闭工具菜单">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
             <div class="brand">
                 <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.2c-.3.4 0 .9.5.9H11l-1 7.9c-.1.6.7.9 1 .4l8.5-11.2c.3-.4 0-.9-.5-.9H13l1-7.9c.1-.6-.7-.9-1-.4Z"/></svg>
@@ -25,9 +33,6 @@
                     <span>EE Toolkit · Angus</span>
                 </div>
             </div>
-            <button type="button" class="side-close" id="sideClose" aria-label="关闭工具菜单">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            </button>
         </div>
 
         <div class="search" id="searchBox">
@@ -72,6 +77,9 @@
     <!-- 右侧：工具工作区 -->
     <main class="workspace">
         <header class="topbar">
+            <a class="back-btn top-back" href="index.html" aria-label="返回导航页" title="返回导航页">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+            </a>
             <button type="button" class="menu-btn" id="menuBtn" aria-label="打开工具菜单" aria-controls="sidebar" aria-expanded="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
