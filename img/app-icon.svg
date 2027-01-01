@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="飕飕浏览器">
+  <!-- 飕飕浏览器 · 应用图标（矢量源文件）
+       圆角半透：底板 x=y=18 宽高 476 圆角 112（约 23.5%），整组不透明度 0.85，四角透明；
+       PWA 图标（pwa-192 / pwa-512）与 Windows 客户端图标均由本文件导出：
+       pc/src-tauri/icons 由 `npx tauri icon` 输入本文件的 1024px 渲染图生成。 -->
+  <title>飕飕浏览器</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d1d2a"/>
+      <stop offset="0.55" stop-color="#111118"/>
+      <stop offset="1" stop-color="#08080c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="1.08" r="0.75">
+      <stop offset="0" stop-color="#fc2525" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#fc2525" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#fc2525" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="top" cx="0.22" cy="0.08" r="0.7">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="18" y="18" width="476" height="476" rx="112"/></clipPath>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="swordGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#tile)">
+    <g opacity="0.85">
+      <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
+      <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#top)"/>
+      <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#glow)"/>
+    </g>
+    <g transform="translate(256 256) scale(6.5) translate(-29.5 -33.5)" filter="url(#swordGlow)" opacity="0.55">
+      <g fill="#fc2525"><path d="M12 30a20 20 0 0 1 17-16l1.5 3.6a17 17 0 0 0-14 13.6z" opacity="0.4"/><path d="M54 9C46 19 35 30 22 43l-4.4-4.4C29 27 41 17 54 9z" opacity="1"/></g>
+    </g>
+    <g transform="translate(256 256) scale(6.5) translate(-29.5 -33.5)" filter="url(#shadow)" opacity="0.35">
+      <g fill="#000"><path d="M12 30a20 20 0 0 1 17-16l1.5 3.6a17 17 0 0 0-14 13.6z" opacity="0.4"/><path d="M54 9C46 19 35 30 22 43l-4.4-4.4C29 27 41 17 54 9z" opacity="1"/></g>
+    </g>
+    <g transform="translate(256 256) scale(6.5) translate(-29.5 -33.5)"><path d="M12 30a20 20 0 0 1 17-16l1.5 3.6a17 17 0 0 0-14 13.6z" fill="#f7f7fc" opacity="0.4"/><path d="M54 9C46 19 35 30 22 43l-4.4-4.4C29 27 41 17 54 9z" fill="#f7f7fc" opacity="1"/><path d="M51 34a20 20 0 0 1-11 14" fill="none" stroke="#f7f7fc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/><path d="M14 37Q18 42 23 44" fill="none" stroke="#f7f7fc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M18 42 12 48" fill="none" stroke="#f7f7fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><path d="M12 48Q7 53 9 58" fill="none" stroke="#f7f7fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><path d="M12 48Q5 51 5 55" fill="none" stroke="#f7f7fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.38"/></g>
+  </g>
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="none" stroke="url(#edge)" stroke-width="2.5"/>
+</svg>

@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSION = 'sousou-pwa-20270102b';
+const VERSION = 'sousou-pwa-20270102c';
 const CACHE = VERSION;
 
 const PRECACHE = [
@@ -31,6 +31,7 @@ const PRECACHE = [
   './js/tool-theme.js',
   './js/toolset.js',
   './img/apple-touch-icon.png',
+  './img/app-icon.svg',
   './img/brand-mark.svg',
   './img/cc-by-nc-sa.svg',
   './img/favicon-32.png',

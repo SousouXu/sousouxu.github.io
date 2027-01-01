@@ -23,6 +23,8 @@
 | Windows x64 | `SousouBrowser-v0.1.0-win-x64-portable.zip` | 免安装版，解压后双击 `sousou-browser.exe`（须与同目录 `WebView2Loader.dll` 一起） |
 | Android / 手机 | `SousouBrowser-v0.1.0-pwa.zip` | PWA 站点离线包，含全部静态资源、`manifest` 与 `sw.js`，可自行托管；也可直接在手机浏览器打开在线站点后「添加到主屏幕」 |
 
+> 应用图标为圆角半透矢量图，源文件 [`img/app-icon.svg`](img/app-icon.svg)（512 视口、圆角约 23%、底板不透明度 0.85、四角透明）；PWA 的 `pwa-192.png` / `pwa-512.png` 与 Windows 客户端 `pc/src-tauri/icons/` 全套图标均由它导出。
+
 ### PC 端开发与构建
 
 需要 Rust 工具链（Windows 下需 MSVC 或 GNU 工具链均可）与 Node.js：
@@ -77,7 +79,7 @@ npm run build      # 生成 release 可执行文件与 NSIS 安装包
 ├── tool/                8 个独立工具页（也可单独访问）
 ├── css/                 站点 / 工作台 / 工具页样式
 ├── js/                  主题、工作台引擎、搜索等脚本
-├── img/                 徽标、壁纸、favicon 与分享封面
+├── img/                 徽标、壁纸、favicon 与分享封面（`app-icon.svg` 为应用图标矢量源文件）
 ├── fonts/               本地字体
 ├── manifest.webmanifest PWA 清单（手机端「添加到主屏幕」）
 ├── sw.js                Service Worker 离线缓存
