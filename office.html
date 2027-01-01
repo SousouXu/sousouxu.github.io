@@ -12,7 +12,7 @@
     <script src="js/theme-boot.js?v=20270101b"></script>
     <link rel="stylesheet" href="css/tool.css?v=20270101d">
 </head>
-<body class="toolset-fill">
+<body class="toolset-fill" data-toolset="office">
     <!-- 左侧：工具菜单 -->
     <aside class="sidebar" id="sidebar" aria-label="办公工具菜单">
         <div class="side-head">
@@ -96,14 +96,7 @@
             </div>
         </header>
 
-        <section class="stage stage--fill" id="toolStage" aria-label="工具工作区">
-            <div class="frame-wrap" id="paintWrap">
-                <div class="frame-loading" role="status">
-                    <span class="spinner" aria-hidden="true"></span><span>正在加载鼠绘板…</span>
-                </div>
-                <iframe id="paintFrame" src="tool/鼠绘板.html?embed=1" title="鼠绘板" loading="eager"></iframe>
-            </div>
-        </section>
+        <section class="stage" id="toolStage" aria-label="工具工作区"></section>
     </main>
 
     <noscript>
@@ -116,6 +109,6 @@
         </div>
     </noscript>
 
-    <script src="js/office.js?v=20270101b"></script>
+    <script src="js/toolset.js?v=20270101a"></script>
 </body>
 </html>

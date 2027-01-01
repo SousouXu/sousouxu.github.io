@@ -1,74 +1,97 @@
 /*
- * 电子工具集 · 统一工作台逻辑
+ * Angus工具集 · 通用工作台引擎（电子工具集 / 办公工具集共用）
+ * - 页面通过 <body data-toolset="ee|office"> 指定工具集，工具清单与图标集中在本文件维护
  * - 左侧菜单切换工具，右侧 iframe 载入对应工具页（带 ?embed=1，隐藏工具页自带标题）
- * - 工具按需创建并缓存，切换不重复加载；自动撑开 iframe 高度，避免内部滚动条
- * - 支持 ?tool=power|ntc|battery|heater 深链与浏览器前进/后退
+ * - 工具按需创建并缓存，切换不重复加载；普通模式下自动撑开 iframe 高度，
+ *   body.toolset-fill 铺满模式下 iframe 撑满工作区（如鼠绘板）
+ * - 支持 ?tool=xxx 深链与浏览器前进/后退
+ * - 侧边栏：桌面端可隐藏并记忆状态（localStorage: sousou-sidebar），移动端为抽屉菜单
  * - 主题与站点共用 localStorage 键 sousou-theme，白天 / 黑夜 / 自动 / 跟随系统保持一致
  */
 (function () {
     'use strict';
 
     var STORAGE_KEY = 'sousou-theme';
-    var DEFAULT_TOOL = 'power';
+    var SIDEBAR_KEY = 'sousou-sidebar';
+    var TOOL_QUERY_PREFIX = '?embed=1';
 
+    /* ---------- 图标 ---------- */
     var ICONS = {
-        bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.2c-.3.4 0 .9.5.9H11l-1 7.9c-.1.6.7.9 1 .4l8.5-11.2c.3-.4 0-.9-.5-.9H13l1-7.9c.1-.6-.7-.9-1-.4Z"/></svg>',
-        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>',
-        close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-        menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-        home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V20a1 1 0 0 1-1 1h-4.2v-6H9.2v6H5a1 1 0 0 1-1-1Z"/></svg>',
-        external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
-        moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>',
-        sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
+        paint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.8 2.4a2 2 0 0 1 2.8 0l2 2a2 2 0 0 1 0 2.8L9.5 19.3 3 21l1.7-6.5L16.8 2.4z"/><path d="M5.6 15.1l-.8 3 3-.8 10-10-2.2-2.2-10 10z"/></svg>',
         chip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
         thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path d="M12 10v6"/></svg>',
         battery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><path d="M5.5 10.5v3M9 10.5v3M12.5 10.5v3"/></svg>',
         flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.2 4.5 4.9 4.5 9.2a4.5 4.5 0 0 1-9 0C7.5 9.4 9 8 9.9 6.1c.8 1 1.4 1.8 2.1 2.3.3-1.5.2-3.5 0-5.4Z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.5-2.6-3-4.5-1.5 1.9-3 2.9-3 4.5a3 3 0 0 0 3 3Z"/></svg>'
     };
 
-    var TOOLS = [
-        {
-            id: 'power',
-            name: '电源IC电压计算工具',
-            desc: '开关电源反馈分压网络：反馈电压 / 输出电压 / 分压电阻互算。',
-            tag: '电源',
-            icon: 'chip',
-            file: 'tool/电源IC电压计算工具.html',
-            keywords: '电源 ic 芯片 电压 反馈 fb 分压 电阻 vout vfb 稳压 开关电源'
+    /* ---------- 工具集注册表：新增工具 / 调整顺序只改这里 ---------- */
+    var SETS = {
+        ee: {
+            name: '电子工具集',
+            defaultTool: 'power',
+            tools: [
+                {
+                    id: 'power',
+                    name: '电源IC电压计算工具',
+                    desc: '开关电源反馈分压网络：反馈电压 / 输出电压 / 分压电阻互算。',
+                    tag: '电源',
+                    icon: 'chip',
+                    file: 'tool/电源IC电压计算工具.html',
+                    keywords: '电源 ic 芯片 电压 反馈 fb 分压 电阻 vout vfb 稳压 开关电源'
+                },
+                {
+                    id: 'ntc',
+                    name: 'NTC热敏电阻计算器',
+                    desc: '由 B 值 / 温度 / 阻值相互换算，覆盖 NTC 常用计算场景。',
+                    tag: '元件',
+                    icon: 'thermo',
+                    file: 'tool/NTC热敏电阻计算器.html',
+                    keywords: 'ntc 热敏 电阻 温度 阻值 b值 r25 测温'
+                },
+                {
+                    id: 'battery',
+                    name: '电池续航计算工具',
+                    desc: '根据电池容量、设备功耗与转换损耗，预估设备可用时长。',
+                    tag: '电源',
+                    icon: 'battery',
+                    file: 'tool/电池续航计算工具.html',
+                    keywords: '电池 续航 容量 功耗 电流 mah 充电 放电 时长'
+                },
+                {
+                    id: 'heater',
+                    name: '发热片温升计算工具',
+                    desc: '根据电功率、发热面积与材质，预估发热片的稳态温升。',
+                    tag: '热设计',
+                    icon: 'flame',
+                    file: 'tool/发热片温升计算工具.html',
+                    keywords: '发热片 发热 温升 温度 功率 面积 材质 散热 加热'
+                }
+            ]
         },
-        {
-            id: 'ntc',
-            name: 'NTC热敏电阻计算器',
-            desc: '由 B 值 / 温度 / 阻值相互换算，覆盖 NTC 常用计算场景。',
-            tag: '元件',
-            icon: 'thermo',
-            file: 'tool/NTC热敏电阻计算器.html',
-            keywords: 'ntc 热敏 电阻 温度 阻值 b值 r25 测温'
-        },
-        {
-            id: 'battery',
-            name: '电池续航计算工具',
-            desc: '根据电池容量、设备功耗与转换损耗，预估设备可用时长。',
-            tag: '电源',
-            icon: 'battery',
-            file: 'tool/电池续航计算工具.html',
-            keywords: '电池 续航 容量 功耗 电流 mah 充电 放电 时长'
-        },
-        {
-            id: 'heater',
-            name: '发热片温升计算工具',
-            desc: '根据电功率、发热面积与材质，预估发热片的稳态温升。',
-            tag: '热设计',
-            icon: 'flame',
-            file: 'tool/发热片温升计算工具.html',
-            keywords: '发热片 发热 温升 温度 功率 面积 材质 散热 加热'
+        office: {
+            name: '办公工具集',
+            defaultTool: 'paint',
+            tools: [
+                {
+                    id: 'paint',
+                    name: '鼠绘板',
+                    desc: '在线手绘涂鸦板：画笔 / 橡皮擦，导出 PNG。',
+                    tag: '绘图',
+                    icon: 'paint',
+                    file: 'tool/鼠绘板.html',
+                    keywords: '鼠绘 画板 画笔 橡皮擦 涂鸦 绘图 手绘 画画 png 触屏'
+                }
+            ]
         }
-    ];
+    };
 
-    var root = document.documentElement;
     var body = document.body;
+    var root = document.documentElement;
+    var SET = SETS[body.getAttribute('data-toolset')] || SETS.ee;
+    var TOOLS = SET.tools;
+    var DEFAULT_TOOL = SET.defaultTool;
+    var FILL_MODE = body.classList.contains('toolset-fill');
 
-    var sidebar = document.getElementById('sidebar');
     var scrim = document.getElementById('scrim');
     var menuBtn = document.getElementById('menuBtn');
     var sideClose = document.getElementById('sideClose');
@@ -209,14 +232,14 @@
 
     /* ---------- 渲染工具菜单 ---------- */
     function renderMenu() {
-        TOOLS.forEach(function (tool, index) {
+        TOOLS.forEach(function (tool) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'tool-item';
             btn.setAttribute('data-tool', tool.id);
             btn.setAttribute('aria-current', 'false');
             btn.innerHTML =
-                '<span class="tool-ico">' + ICONS[tool.icon] + '</span>' +
+                '<span class="tool-ico">' + (ICONS[tool.icon] || '') + '</span>' +
                 '<span class="tool-info"><span class="tool-name"></span><span class="tool-desc"></span></span>';
             btn.querySelector('.tool-name').textContent = tool.name;
             btn.querySelector('.tool-desc').textContent = tool.desc;
@@ -301,9 +324,9 @@
 
     function selectTool(id, opts) {
         opts = opts || {};
-        var tool = findTool(id);
+        var tool = findTool(id) || findTool(DEFAULT_TOOL);
         if (!tool) {
-            tool = findTool(DEFAULT_TOOL);
+            return;
         }
 
         // 重复点击当前工具：不重复入栈
@@ -328,7 +351,7 @@
         currentDesc.textContent = tool.desc;
         openExternal.href = tool.file;
         openExternal.setAttribute('aria-label', '在新窗口打开「' + tool.name + '」');
-        document.title = tool.name + ' | 电子工具集 · Angus';
+        document.title = tool.name + ' | ' + SET.name + ' · Angus';
 
         ensureFrame(tool);
 
@@ -363,10 +386,11 @@
         var loading = document.createElement('div');
         loading.className = 'frame-loading';
         loading.setAttribute('role', 'status');
-        loading.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>正在加载工具…</span>';
+        loading.innerHTML = '<span class="spinner" aria-hidden="true"></span><span></span>';
+        loading.lastChild.textContent = '正在加载' + tool.name + '…';
 
         var frame = document.createElement('iframe');
-        frame.src = tool.file + '?embed=1';
+        frame.src = tool.file + TOOL_QUERY_PREFIX;
         frame.title = tool.name;
         frame.setAttribute('loading', 'eager');
         frame.setAttribute('allowfullscreen', 'false');
@@ -388,15 +412,17 @@
         frame.addEventListener('load', function () {
             rec.ready = true;
             wrap.classList.add('is-ready');
-            try {
-                enhanceEmbedDoc(rec);
-            } catch (e) {
-                /* file:// 下无法访问 iframe 文档时忽略 */
+            if (!FILL_MODE) {
+                try {
+                    enhanceEmbedDoc(rec);
+                } catch (e) {
+                    /* file:// 下无法访问 iframe 文档时忽略 */
+                }
+                fitFrame(rec);
+                window.setTimeout(function () { fitFrame(rec); }, 150);
+                window.setTimeout(function () { fitFrame(rec); }, 700);
+                observeFrame(rec);
             }
-            fitFrame(rec);
-            window.setTimeout(function () { fitFrame(rec); }, 150);
-            window.setTimeout(function () { fitFrame(rec); }, 700);
-            observeFrame(rec);
         });
 
         // 加载超时保护：即使 load 未触发，也撤掉遮罩避免一直转圈
@@ -409,7 +435,7 @@
         return rec;
     }
 
-    // 兜底处理：确保被嵌入的工具页处于“嵌入模式”（隐藏其自带标题）
+    // 兜底处理：确保被嵌入的计算类工具页处于“嵌入模式”（隐藏其自带标题）
     function enhanceEmbedDoc(rec) {
         var doc = rec.frame.contentDocument;
         if (!doc || !doc.documentElement) {
@@ -438,7 +464,7 @@
     }
 
     function fitFrame(rec) {
-        if (rec.wrap.hidden) {
+        if (FILL_MODE || rec.wrap.hidden) {
             return;
         }
         try {
@@ -464,7 +490,7 @@
     }
 
     function observeFrame(rec) {
-        if (rec.ro || !window.ResizeObserver) {
+        if (FILL_MODE || rec.ro || !window.ResizeObserver) {
             return;
         }
         try {
@@ -500,7 +526,6 @@
     }
 
     /* ---------- 侧边栏：桌面端可隐藏（记忆状态），移动端为抽屉菜单 ---------- */
-    var SIDEBAR_KEY = 'sousou-sidebar';
     var desktopMedia = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
 
     function isDesktopLayout() {
