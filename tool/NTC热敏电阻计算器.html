@@ -290,10 +290,11 @@
         dom.resultContent.innerHTML = '';
         dom.formulaDisplay.textContent = '';
       }
+      const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       function showTip(html) {
         dom.resultContainer.classList.remove('hidden');
         dom.resultPlaceholder.classList.add('hidden');
-        dom.resultContent.innerHTML = `<div class="flex flex-col items-center py-6 text-gray-500"><i class="fa fa-info-circle fa-2x mb-3 text-warning"></i><p>${html}</p></div>`;
+        dom.resultContent.innerHTML = `<div class="flex flex-col items-center py-6 text-gray-500"><i class="fa fa-info-circle fa-2x mb-3 text-warning"></i><p>${escapeHtml(html)}</p></div>`;
         dom.formulaDisplay.textContent = '';
       }
       function showResult(solvedName, solvedVal, rows, tipHTML, formulaText) {
@@ -318,7 +319,7 @@
       function showError(msg) {
         dom.resultContainer.classList.remove('hidden');
         dom.resultPlaceholder.classList.add('hidden');
-        dom.resultContent.innerHTML = `<div class="flex items-start text-danger bg-red-50 border border-red-200 rounded-md p-3 text-sm"><i class="fa fa-exclamation-circle mr-2 mt-0.5"></i><div>${msg.replace(/\n/g, '<br>')}</div></div>`;
+        dom.resultContent.innerHTML = `<div class="flex items-start text-danger bg-red-50 border border-red-200 rounded-md p-3 text-sm"><i class="fa fa-exclamation-circle mr-2 mt-0.5"></i><div>${escapeHtml(msg).replace(/\n/g, '<br>')}</div></div>`;
         dom.formulaDisplay.textContent = '';
       }
 

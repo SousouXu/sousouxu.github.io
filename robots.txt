@@ -1,0 +1,5 @@
+# https://sousouxu.github.io/
+User-agent: *
+Allow: /
+
+Sitemap: https://sousouxu.github.io/sitemap.xml

@@ -23,7 +23,7 @@
         '1688': { p: 'https://www.1688.com/zw/page.html?hpageId=old-sem-pc-list&keywords=', n: '', home: 'https://www.1688.com/' },
         youtube: { p: 'https://www.youtube.com/results?search_query=', n: '', home: 'https://www.youtube.com/' },
         bilibili: { p: 'https://search.bilibili.com/all?keyword=', n: '', home: 'https://search.bilibili.com/' },
-        yingshi: { p: 'http://s.btwuji.com/plus/so.php?typeid=1&keyword=', n: '', home: 'https://dytt.dytt8.net/' },
+        yingshi: { p: 'https://s.btwuji.com/plus/so.php?typeid=1&keyword=', n: '', home: 'https://dytt.dytt8.net/' },
         wangpan: { p: 'https://www.dashengpan.com/#/main/search?keyword=', n: '&restype=3', home: 'https://www.dashengpan.com/' },
         yuque: { p: 'https://www.yuque.com/search?q=', n: '&type=content&scope=%2F&tab=public&p=1&sence=modal', home: 'https://www.yuque.com/dashboard' },
         fanyi: { p: 'https://www.deepl.com/zh/translator#zh/en/', n: '', home: 'https://fanyi.qq.com/' },
@@ -61,12 +61,4 @@
         e.preventDefault();
         searchWith(ENGINES.bing);
     });
-
-    console.log('                                  ');
-    console.log('   - 欢迎来到Sousou的个人导航 -     ');
-    console.log('===============================');
-    console.log('                          ');
-    console.log('       Hallo，你好啊~      ');
-    console.log('                          ');
-    console.log('===============================');
 })();

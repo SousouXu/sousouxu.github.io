@@ -359,13 +359,14 @@
         if (abs >= 0.01) return n.toFixed(3);
         return n.toExponential(3);
       }
+      const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       function showMessage(message, type) {
         type = type || 'info';
         const iconMap = { success: 'fa-check-circle', warning: 'fa-info-circle', danger: 'fa-exclamation-circle', info: 'fa-info-circle' };
         const colorMap = { success: 'text-success', warning: 'text-warning', danger: 'text-danger', info: 'text-info' };
         dom.resultContainer.classList.remove('hidden');
         dom.resultPlaceholder.classList.add('hidden');
-        dom.resultContent.innerHTML = `<div class="flex items-center ${colorMap[type]}"><i class="fa ${iconMap[type]} mr-2"></i><span>${message}</span></div>`;
+        dom.resultContent.innerHTML = `<div class="flex items-center ${colorMap[type]}"><i class="fa ${iconMap[type]} mr-2"></i><span>${escapeHtml(message)}</span></div>`;
         dom.formulaDisplay.textContent = '';
       }
 

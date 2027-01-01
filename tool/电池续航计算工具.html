@@ -400,6 +400,7 @@
       /**
        * 显示提示信息
        */
+      const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       function showMessage(message, type = 'info') {
         const iconMap = {
           success: 'fa-check-circle',
@@ -418,7 +419,7 @@
         dom.resultContent.innerHTML = `
           <div class="flex items-center ${colorMap[type]}">
             <i class="fa ${iconMap[type]} mr-2"></i>
-            <span>${message}</span>
+            <span>${escapeHtml(message)}</span>
           </div>`;
         dom.formulaDisplay.textContent = '';
       }

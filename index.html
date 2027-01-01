@@ -4,18 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>飕飕丨个人导航</title>
-    <meta name="description" content="飕飕丨个人导航  简单实用的个人导航网页，收录几个够用的网站；可以实现多引擎搜索，如百度，谷歌，必应">
-    <meta name="keywords" content="导航,简单实用的导航,多搜索引擎,谷歌,百度,必应">
+    <meta name="description" content="飕飕丨个人导航：多引擎搜索、常用网站导航，以及 Angus 电子工具集与办公工具集（计算器、文字加密、图片压缩转换、文本对比、鼠绘板等），全部在浏览器本地运行。">
+    <meta name="keywords" content="飕飕,个人导航,多搜索引擎,谷歌,百度,必应,Angus工具集,电子工具集,办公工具集,在线工具">
     <meta name="generator" content="Sousou 丨 2021.11.27">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="https://sousouxu.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="飕飕丨个人导航">
     <meta property="og:title" content="飕飕丨个人导航">
-    <meta property="og:description" content="简单实用的个人导航网页，支持百度、谷歌、必应等多引擎搜索，收录常用网站。">
+    <meta property="og:description" content="多引擎搜索与常用网站导航，附 Angus 电子工具集、办公工具集，全部在浏览器本地运行。">
     <meta property="og:url" content="https://sousouxu.github.io/">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://sousouxu.github.io/img/og-cover.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="飕飕丨个人导航 · 执剑话江湖">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="飕飕丨个人导航">
-    <meta name="twitter:description" content="简单实用的个人导航网页，支持百度、谷歌、必应等多引擎搜索，收录常用网站。">
+    <meta name="twitter:description" content="多引擎搜索与常用网站导航，附 Angus 电子工具集、办公工具集，全部在浏览器本地运行。">
+    <meta name="twitter:image" content="https://sousouxu.github.io/img/og-cover.jpg">
     <meta name="theme-color" content="#111116" id="themeColor">
     <link rel="icon" type="image/svg+xml" href="img/brand-mark.svg?v=20270101k">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=20270101k">
@@ -157,6 +163,10 @@
         }
         function render() {
             var d = new Date();
+            var yearEl = document.getElementById('copyrightYear');
+            if (yearEl) {
+                yearEl.textContent = '2021–' + d.getFullYear();
+            }
             el.textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
                 ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
         }
@@ -248,7 +258,7 @@
                 <td width="10%" align="center">程序</td>
                 <td width="15%" align="center"><strong><a href="https://www.w3school.com.cn/index.html" target="_blank" rel="noopener">W3School</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://leetcode.cn/" target="_blank" rel="noopener">LeetCode</a></strong></td>
-                <td width="15%" align="center"><strong><a href="http://www.51hei.com/" target="_blank" rel="noopener">51hei</a></strong></td>
+                <td width="15%" align="center"><strong><a href="https://www.51hei.com/" target="_blank" rel="noopener">51hei</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://www.runoob.com/" target="_blank" rel="noopener">菜鸟教程</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://www.nowcoder.com" target="_blank" rel="noopener">牛客刷题</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://www.oschina.net/" target="_blank" rel="noopener">OSCHINA</a></strong></td>
@@ -256,12 +266,13 @@
         </tbody>            
     </table>
         
+    <!-- 「滤波器设计」目标站未验证 HTTPS 可用，保留 http 以免链接失效；该跳转显式不发送 Referer -->
     <table class="ui definition small table ">
         <tbody>
             <tr>
                 <td width="10%" align="center">工具</td>
                 <td width="15%" align="center"><strong><a href="https://www.geogebra.org/calculator" target="_blank" rel="noopener">数学计算器</a></strong></td>
-                <td width="15%" align="center"><strong><a href="http://sim.okawa-denshi.jp/en/Fkeisan.htm" target="_blank" rel="noopener">滤波器设计</a></strong></td>
+                <td width="15%" align="center"><strong><a href="http://sim.okawa-denshi.jp/en/Fkeisan.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">滤波器设计</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://tools.jb51.net/" target="_blank" rel="noopener">脚本之家</a></strong></td>
                 <td width="15%" align="center"><strong><a href="https://www.eet-china.com/tools/" target="_blank" rel="noopener">电子计算工具</a></strong></td>
               <td width="15%" align="center"><strong><a href="https://www.ti.com.cn/zh-cn/design-development/design-simulation-tools.html" target="_blank" rel="noopener">TI仿真</a></strong></td>
@@ -293,7 +304,7 @@
 	<div class="footer-inner" >
     <div class="copyright">
         ©
-        <span itemprop="copyrightYear">2021</span>
+        <span itemprop="copyrightYear" id="copyrightYear">2021–2027</span>
         <div class="ui inverted small horizontal link list">
         <a href="https://xusousou.github.io/" class="item">Sousou丨个人导航</a>
         <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="item" target="_blank" style="display: inline-block; vertical-align: middle; margin-left: 10px;"><img alt="知识共享许可协议" style="border-width:0" src="img/cc-by-nc-sa.svg" width="80" height="15" loading="lazy"></a>
@@ -320,7 +331,7 @@ var _hmt = _hmt || [];
 })();
 </script>
 <!--搜索引擎-->
-<script src="js/search.js?v=20270101b"></script>
+<script src="js/search.js?v=20270101m"></script>
 <!--主题切换：白天 / 黑夜 / 自动 / 跟随系统-->
 <script src="js/theme.js?v=20270101l"></script>
 <!--引入不蒜子计数（显式 https，避免本地 file:// 预览时协议相对地址失效）-->
