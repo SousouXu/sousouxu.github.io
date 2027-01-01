@@ -32,7 +32,20 @@
             document.documentElement.setAttribute('data-theme-mode', mode);
         })();
     </script>
-    <link rel="stylesheet" href="css/tool.css?v=20270101b">
+    <script>
+        // 侧边栏折叠状态：桌面端首屏即恢复，避免展开后再收起的闪动（与 office.html 共用）
+        (function () {
+            try {
+                if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches &&
+                    localStorage.getItem('sousou-sidebar') === 'collapsed') {
+                    document.documentElement.classList.add('side-collapsed');
+                }
+            } catch (e) {
+                /* 隐私模式读取失败时按展开处理 */
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="css/tool.css?v=20270101c">
 </head>
 <body>
     <!-- 左侧：工具菜单 -->
@@ -139,6 +152,6 @@
         </div>
     </noscript>
 
-    <script src="js/tool.js?v=20270101b"></script>
+    <script src="js/tool.js?v=20270101c"></script>
 </body>
 </html>

@@ -236,6 +236,7 @@
         settingsToggle.addEventListener('click', function (e) {
             e.stopPropagation();
             setSettingsOpen(settingsPanel.hidden);
+            setToolMenuOpen(false);
         });
 
         document.addEventListener('click', function (e) {
@@ -256,6 +257,98 @@
             btn.addEventListener('click', function () {
                 setSettingsOpen(false);
             });
+        });
+    }
+
+    /* ---------- Angus工具集下拉菜单 ---------- */
+    var toolMenu = document.getElementById('toolMenu');
+    var toolToggle = document.getElementById('toolMenuToggle');
+    var toolPanel = document.getElementById('toolMenuPanel');
+    var toolItems = toolPanel ? Array.prototype.slice.call(toolPanel.querySelectorAll('.tool-menu-item')) : [];
+
+    function isToolMenuOpen() {
+        return !!(toolPanel && !toolPanel.hidden);
+    }
+
+    function setToolMenuOpen(open, returnFocus) {
+        if (!toolToggle || !toolPanel) {
+            return;
+        }
+        toolPanel.hidden = !open;
+        toolToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            setSettingsOpen(false);
+        } else if (returnFocus) {
+            toolToggle.focus();
+        }
+    }
+
+    if (toolToggle && toolPanel) {
+        // 点击只展开 / 收起下拉菜单，不再直接跳转页面
+        toolToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setToolMenuOpen(!isToolMenuOpen());
+        });
+
+        // 键盘：↑/↓ 直接进入菜单并聚焦首 / 末项
+        toolToggle.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') {
+                return;
+            }
+            e.preventDefault();
+            if (!toolItems.length) {
+                return;
+            }
+            setToolMenuOpen(true);
+            toolItems[e.key === 'ArrowDown' ? 0 : toolItems.length - 1].focus();
+        });
+
+        // 菜单内：↑/↓ 循环移动，Home/End 到首末项，Esc 收起并回到按钮
+        toolPanel.addEventListener('keydown', function (e) {
+            var idx = toolItems.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                toolItems[(idx + 1) % toolItems.length].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (idx <= 0) {
+                    toolToggle.focus();
+                } else {
+                    toolItems[idx - 1].focus();
+                }
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                toolItems[0].focus();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                toolItems[toolItems.length - 1].focus();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                setToolMenuOpen(false, true);
+            } else if (e.key === 'Tab' && !e.shiftKey && idx === toolItems.length - 1) {
+                setToolMenuOpen(false);
+            }
+        });
+
+        // 点击菜单项（新标签打开）后收起菜单
+        toolItems.forEach(function (item) {
+            item.addEventListener('click', function () {
+                setToolMenuOpen(false);
+            });
+        });
+
+        // 点击外部区域收起
+        document.addEventListener('click', function (e) {
+            if (isToolMenuOpen() && toolMenu && !toolMenu.contains(e.target)) {
+                setToolMenuOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && isToolMenuOpen()) {
+                setToolMenuOpen(false, true);
+            }
         });
     }
 

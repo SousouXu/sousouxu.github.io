@@ -499,41 +499,92 @@
         });
     }
 
-    /* ---------- 移动端抽屉菜单 ---------- */
+    /* ---------- 侧边栏：桌面端可隐藏（记忆状态），移动端为抽屉菜单 ---------- */
+    var SIDEBAR_KEY = 'sousou-sidebar';
+    var desktopMedia = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+
+    function isDesktopLayout() {
+        return !desktopMedia || desktopMedia.matches;
+    }
+
+    function isDrawerOpen() {
+        return body.classList.contains('menu-open');
+    }
+
+    function isSideCollapsed() {
+        return root.classList.contains('side-collapsed');
+    }
+
+    function syncMenuBtn() {
+        var expanded;
+        var label;
+        if (isDesktopLayout()) {
+            expanded = !isSideCollapsed();
+            label = expanded ? '隐藏工具菜单' : '显示工具菜单';
+        } else {
+            expanded = isDrawerOpen();
+            label = expanded ? '关闭工具菜单' : '打开工具菜单';
+        }
+        menuBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        menuBtn.setAttribute('aria-label', label);
+        menuBtn.title = label;
+    }
+
     function openMenu() {
         body.classList.add('menu-open');
-        menuBtn.setAttribute('aria-expanded', 'true');
+        syncMenuBtn();
     }
 
     function closeMenu() {
         body.classList.remove('menu-open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+        syncMenuBtn();
+    }
+
+    function setCollapsed(collapsed, persist) {
+        root.classList.toggle('side-collapsed', collapsed);
+        if (persist) {
+            try {
+                localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'open');
+            } catch (e) {
+                /* 写入失败时仅本次会话生效 */
+            }
+        }
+        syncMenuBtn();
     }
 
     menuBtn.addEventListener('click', function () {
-        if (body.classList.contains('menu-open')) {
+        if (isDesktopLayout()) {
+            setCollapsed(!isSideCollapsed(), true);
+        } else if (isDrawerOpen()) {
             closeMenu();
         } else {
             openMenu();
         }
     });
 
+    sideClose.addEventListener('click', function () {
+        if (isDesktopLayout()) {
+            setCollapsed(true, true);
+        } else {
+            closeMenu();
+        }
+    });
+
     scrim.addEventListener('click', closeMenu);
-    sideClose.addEventListener('click', closeMenu);
 
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && body.classList.contains('menu-open')) {
+        if (e.key === 'Escape' && isDrawerOpen()) {
             closeMenu();
             menuBtn.focus();
         }
     });
 
-    var desktopMedia = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
     if (desktopMedia) {
         var onDesktopChange = function () {
             if (desktopMedia.matches) {
                 closeMenu();
             }
+            syncMenuBtn();
         };
         if (desktopMedia.addEventListener) {
             desktopMedia.addEventListener('change', onDesktopChange);
@@ -552,6 +603,7 @@
     renderMenu();
     filterMenu();
     applyTheme(getMode());
+    syncMenuBtn();
 
     var initial = getToolFromUrl();
     selectTool(findTool(initial) ? initial : DEFAULT_TOOL, { replace: true });

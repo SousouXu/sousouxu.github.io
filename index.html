@@ -8,7 +8,7 @@
     <meta name="generator" content="Sousou 丨 2021.11.27">
     <link rel="shortcut icon" href="img/icon-black.png">
     <link rel="stylesheet" href="css/semantic.min.css">
-    <link rel="stylesheet" href="css/m_dh.style.css?v=20261231l">
+    <link rel="stylesheet" href="css/m_dh.style.css?v=20270101a">
 
 <title>飕飕丨个人导航</title>
     <meta name="theme-color" content="#111116" id="themeColor">
@@ -124,7 +124,44 @@ window.addEventListener('keydown', function(e) {
         <div class="brand">
             <img class="logo" src="img/icon-zhuyetubiao6.png" alt="Sousou 徽标">
             <span class="light">导航页</span>
-            <a href="https://sousouxu.github.io/tool.html" class="menu-link light" target="_blank" rel="noopener">电子工具集</a>
+            <div class="tool-menu" id="toolMenu">
+                <button type="button" class="menu-link light tool-menu-trigger" id="toolMenuToggle" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="toolMenuPanel">
+                    <span>Angus工具集</span>
+                    <svg class="tool-menu-caret" viewBox="0 0 24 24" width="12" height="12" fill="none"
+                         stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div class="tool-menu-panel" id="toolMenuPanel" role="menu" aria-label="Angus工具集" hidden>
+                    <a class="tool-menu-item" role="menuitem" href="tool.html" target="_blank" rel="noopener">
+                        <span class="tool-menu-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                <path d="M13 2 4.5 13.2c-.3.4 0 .9.5.9H11l-1 7.9c-.1.6.7.9 1 .4l8.5-11.2c.3-.4 0-.9-.5-.9H13l1-7.9c.1-.6-.7-.9-1-.4Z"></path>
+                            </svg>
+                        </span>
+                        <span class="tool-menu-text">
+                            <strong>电子工具集</strong>
+                            <em>电源 / NTC / 电池 / 温升计算</em>
+                        </span>
+                    </a>
+                    <a class="tool-menu-item" role="menuitem" href="office.html" target="_blank" rel="noopener">
+                        <span class="tool-menu-icon tool-menu-icon--office" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="7" width="18" height="13" rx="2.5"></rect>
+                                <path d="M9 7V5.4A1.4 1.4 0 0 1 10.4 4h3.2A1.4 1.4 0 0 1 15 5.4V7"></path>
+                                <path d="M3 12.4h18"></path>
+                                <path d="M12 11v2.6"></path>
+                            </svg>
+                        </span>
+                        <span class="tool-menu-text">
+                            <strong>办公工具集</strong>
+                            <em>鼠绘板 · 更多工具陆续加入</em>
+                        </span>
+                    </a>
+                </div>
+            </div>
         </div>
         <div id="times" class="light1"></div>
         <div class="menu-actions">
@@ -530,7 +567,7 @@ var _hmt = _hmt || [];
 <!--搜索引擎-->
 <script src="js/search.js"></script>
 <!--主题切换：白天 / 黑夜 / 自动 / 跟随系统-->
-<script src="js/theme.js?v=20261231i"></script>
+<script src="js/theme.js?v=20270101a"></script>
 <!--
 <script>
     $(document).ready(function () {
