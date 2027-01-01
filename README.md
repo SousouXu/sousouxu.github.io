@@ -10,7 +10,7 @@
 
 把导航页与工具集装进一款无广告、轻快的浏览器：
 
-- **PC 端（Windows）**：`pc/` 目录下的 Tauri v2 桌面客户端，**不自带内核**，直接复用系统 Microsoft Edge WebView2（开源 Chromium 内核），安装包体积仅数 MB。内置本导航页与 Angus 工具集作为起始页，支持多标签、地址栏 / 必应搜索、后退前进、会话恢复、窗口尺寸记忆、广告与追踪域名拦截（可一键开关），无弹窗、无推荐流、无统计脚本。
+- **PC 端（Windows）**：`pc/` 目录下的 Tauri v2 桌面客户端，**不自带内核**，直接复用系统 Microsoft Edge WebView2（开源 Chromium 内核），安装包体积仅数 MB。内置本导航页与 Angus 工具集作为起始页，支持多标签、地址栏 / 必应搜索、后退前进、会话恢复、窗口尺寸记忆、广告与追踪域名拦截（可一键开关）、书签收藏与导入导出、外壳主题随导航页同步、开源用户脚本插件（搜索 / 安装 / 管理），无弹窗、无推荐流、无统计脚本。
 - **手机端（Android）**：站点本身即完整 PWA（`manifest.webmanifest` + `sw.js` 离线缓存 + 192 / 512 / maskable 图标）。用 Chrome 或任意开源轻量浏览器（如 Via 一类）打开站点，「添加到主屏幕」后即以独立 App 方式启动，并支持断网使用导航页与工具集。Service Worker 采用**网络优先**策略：联网时页面与资源照常走 GitHub Pages（不改变站点原有行为，更新即时生效），仅断网时才回退到本地缓存。
 
 ### 下载
@@ -19,9 +19,15 @@
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows x64 | `SousouBrowser-v0.1.0-win-x64-setup.exe` | 安装版（约 2.6 MB），自动创建开始菜单快捷方式，缺 WebView2 时引导下载 |
-| Windows x64 | `SousouBrowser-v0.1.0-win-x64-portable.zip` | 免安装版，解压后双击 `sousou-browser.exe`（须与同目录 `WebView2Loader.dll` 一起） |
-| Android / 手机 | `SousouBrowser-v0.1.0-pwa.zip` | PWA 站点离线包，含全部静态资源、`manifest` 与 `sw.js`，可自行托管；也可直接在手机浏览器打开在线站点后「添加到主屏幕」 |
+| Windows x64 | `SousouBrowser-V0.2.0-win-x64-setup.exe` | 安装版（约 2.6 MB），自动创建开始菜单快捷方式，缺 WebView2 时引导下载 |
+| Windows x64 | `SousouBrowser-V0.2.0-win-x64-portable.zip` | 免安装版，解压后双击 `sousou-browser.exe`（须与同目录 `WebView2Loader.dll` 一起） |
+| Android / 手机 | `SousouBrowser-V0.2.0-pwa.zip` | PWA 站点离线包，含全部静态资源、`manifest` 与 `sw.js`，可自行托管；也可直接在手机浏览器打开在线站点后「添加到主屏幕」 |
+
+### V0.2.0 客户端新增功能
+
+- **书签系统**：地址栏星标一键收藏（`Ctrl+D`）、书签管理面板（新建 / 编辑 / 删除 / 搜索 / 文件夹分组）、导入 Chrome / Edge / Firefox / Via 等浏览器导出的 Netscape HTML 书签（自动去重、保留文件夹）、导出标准书签 HTML。
+- **主题同步**：浏览器外壳明暗主题实时跟随导航页的 `sousou-theme` 设置（白天 / 黑夜 / 自动 / 跟随系统），切换导航页主题时外壳同步变化，新标签页背景色也一致。
+- **开源扩展插件**：兼容油猴 / Violentmonkey 用户脚本（`.user.js`）格式，支持 `@match` / `@include` / `@exclude` 与常用 `GM_*` API；可从内置精选开源脚本与 GitHub 开源仓库搜索安装，也支持粘贴 `.user.js` 链接或导入本地脚本文件，可开关、在线更新、删除。
 
 > 应用图标为透明底矢量图，源文件 [`img/app-icon.svg`](img/app-icon.svg)（512 视口、背景全透明；外圈三条暖色「剑风」弧线——珊瑚橙红 / 琥珀金 / 蜜桃粉，形状一致、由粗到细收尖、均匀相隔 120°；中央为暖墨色「风剑」徽标）；PWA 的 `pwa-192.png` / `pwa-512.png` 与 Windows 客户端 `pc/src-tauri/icons/` 全套图标均由它导出。Android 专用 `pwa-maskable-512.png` 按规范保留不透明底板。
 

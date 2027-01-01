@@ -73,9 +73,24 @@
         <span id="shieldCount"></span>
       </button>
       <input id="address" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="搜索或输入网址" aria-label="地址栏">
+      <button id="starBtn" class="star-btn" title="收藏当前页 (Ctrl+D)" aria-label="收藏当前页" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3.4 2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9L12 3.4z"/>
+        </svg>
+      </button>
     </div>
 
     <div class="toolbar-right">
+      <button id="bookmarksBtn" class="icon-btn" title="书签管理 (Ctrl+Shift+B)" aria-label="书签管理">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 4.5h12v15l-6-3.8-6 3.8v-15z"/>
+        </svg>
+      </button>
+      <button id="extensionsBtn" class="icon-btn" title="扩展插件" aria-label="扩展插件">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4.5a2.2 2.2 0 0 1 4.4 0V6h3.2a1.4 1.4 0 0 1 1.4 1.4V10h1.5a2.2 2.2 0 0 1 0 4.4H18v3.2a1.4 1.4 0 0 1-1.4 1.4h-3.2v-1.5a2.2 2.2 0 0 0-4.4 0V19H5.4A1.4 1.4 0 0 1 4 17.6v-3.2h1.5a2.2 2.2 0 0 0 0-4.4H4V7.4A1.4 1.4 0 0 1 5.4 6H9V4.5z"/>
+        </svg>
+      </button>
       <button id="menuBtn" class="icon-btn" title="菜单" aria-label="菜单">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
           <circle cx="12" cy="5.2" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.8" r="1.7"/>
@@ -91,10 +106,15 @@
       <button class="menu-item" data-action="home"><span>打开导航首页</span></button>
       <button class="menu-item" data-action="reopen"><span>恢复关闭的标签页</span><kbd>Ctrl+Shift+T</kbd></button>
       <div class="menu-sep"></div>
+      <button class="menu-item" data-action="bookmark-current"><span>收藏当前页</span><kbd>Ctrl+D</kbd></button>
+      <button class="menu-item" data-action="bookmarks"><span>书签与管理</span><kbd>Ctrl+Shift+B</kbd></button>
+      <button class="menu-item" data-action="extensions"><span>扩展插件</span><span class="menu-tag" id="extBadge"></span></button>
+      <div class="menu-sep"></div>
       <button class="menu-item" data-action="adblock">
         <span class="check" id="adblockCheck">✓</span>
         <span id="adblockLabel">广告拦截</span>
       </button>
+      <div class="menu-item menu-note" id="themeStatus"><span>主题：跟随导航页</span></div>
       <div class="menu-sep"></div>
       <button class="menu-item" data-action="repo"><span>项目主页（GitHub）</span></button>
       <button class="menu-item" data-action="about"><span>关于飕飕浏览器</span></button>
@@ -121,11 +141,72 @@
         <li>内置飕飕个人导航与 Angus 工具集，本地秒开</li>
         <li>无弹窗、无推荐流、无第三方统计脚本</li>
         <li>内置广告与追踪域名拦截，可一键开关</li>
+        <li>书签收藏与导入导出，外壳主题随导航页同步</li>
+        <li>支持搜索与加载开源用户脚本插件</li>
         <li>开源免费（MIT License），代码托管于 GitHub</li>
       </ul>
       <div class="about-actions">
         <button id="aboutRepoBtn" class="btn">项目主页</button>
         <button id="aboutOkBtn" class="btn primary">好的</button>
+      </div>
+    </div>
+
+    <div id="bookmarksPanel" class="panel manager-panel" hidden>
+      <div class="manager-head">
+        <h2>书签管理</h2>
+        <div class="manager-head-actions">
+          <button id="bmAddBtn" class="btn">新建</button>
+          <button id="bmImportBtn" class="btn">导入 HTML</button>
+          <button id="bmExportBtn" class="btn">导出</button>
+          <button class="panel-close" data-close="bookmarks" title="关闭" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <input type="file" id="bmImportFile" accept=".html,.htm,text/html" hidden>
+      <div class="manager-filter">
+        <input id="bmSearch" type="text" placeholder="搜索书签标题或网址">
+        <select id="bmFolderFilter" aria-label="按文件夹筛选"><option value="">全部文件夹</option></select>
+      </div>
+      <div id="bmList" class="manager-list"></div>
+      <div class="manager-foot">支持导入 Chrome / Edge / Firefox / Via / Brave 等浏览器导出的书签 HTML 文件，自动去重并保留文件夹。</div>
+    </div>
+
+    <div id="bmEditPanel" class="panel edit-panel" hidden>
+      <h3 id="bmEditTitle">新建书签</h3>
+      <label>名称<input id="bmEditName" type="text" placeholder="书签名称"></label>
+      <label>网址<input id="bmEditUrl" type="text" placeholder="https://example.com"></label>
+      <label>文件夹<input id="bmEditFolder" type="text" placeholder="留空为主书签栏"></label>
+      <div class="about-actions">
+        <button id="bmEditCancel" class="btn">取消</button>
+        <button id="bmEditSave" class="btn primary">保存</button>
+      </div>
+    </div>
+
+    <div id="extensionsPanel" class="panel manager-panel ext-panel" hidden>
+      <div class="manager-head">
+        <h2>扩展插件</h2>
+        <div class="manager-head-actions">
+          <button class="ext-tab is-active" data-ext-tab="installed">已安装</button>
+          <button class="ext-tab" data-ext-tab="discover">发现开源插件</button>
+          <button class="panel-close" data-close="extensions" title="关闭" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div id="extInstalledView" class="ext-view">
+        <div class="install-row">
+          <input id="extUrlInput" type="text" placeholder="粘贴 .user.js 开源脚本链接（GitHub Raw / Greasy Fork 等）">
+          <button id="extInstallUrlBtn" class="btn primary">安装</button>
+          <button id="extInstallFileBtn" class="btn">本地文件</button>
+          <input type="file" id="extFileInput" accept=".js,.user.js,text/javascript" hidden>
+        </div>
+        <div id="extList" class="manager-list"></div>
+        <div class="manager-foot">兼容油猴 / Violentmonkey 用户脚本（@match / @include / @exclude，GM_addStyle、GM_getValue / GM_setValue 等）；不支持 Chrome WebExtension 原生 API。启用 / 更新后刷新页面或新开标签生效。</div>
+      </div>
+      <div id="extDiscoverView" class="ext-view" hidden>
+        <div class="install-row">
+          <input id="extSearchInput" type="text" placeholder="搜索开源用户脚本（如 深色、GitHub、去广告）">
+          <button id="extSearchBtn" class="btn primary">搜索</button>
+        </div>
+        <div id="extSearchStatus" class="ext-status">内置精选开源脚本 + GitHub 开源仓库实时搜索</div>
+        <div id="extSearchList" class="manager-list"></div>
       </div>
     </div>
   </div>

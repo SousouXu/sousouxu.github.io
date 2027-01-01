@@ -1,6 +1,6 @@
 {
   "name": "sousou-browser-pc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "飕飕浏览器 PC 版 — 基于系统 WebView2（开源 Chromium 内核）的超轻量无广告浏览器外壳",
   "scripts": {

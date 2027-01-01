@@ -2,7 +2,11 @@
 
 //! 飕飕浏览器 PC 版
 //! 超轻量化外壳：不自带浏览器内核，直接复用系统 Microsoft Edge WebView2（开源 Chromium 内核）。
-//! 功能：多标签、地址栏 / 必应搜索、广告与追踪域名拦截、会话恢复、内置飕飕导航与 Angus 工具集。
+//! 功能：多标签、地址栏 / 必应搜索、广告与追踪域名拦截、书签收藏与导入、主题随导航页同步、
+//! 开源用户脚本插件（搜索 / 安装 / 管理）、会话恢复、内置飕飕导航与 Angus 工具集。
+
+mod bookmarks;
+mod extensions;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -102,6 +106,7 @@ struct Tab {
     blocked: u32,
     history: Vec<String>,
     hist_idx: usize,
+    ext_script_id: Option<String>,
 }
 
 struct Inner {
@@ -111,6 +116,7 @@ struct Inner {
     closed_stack: Vec<String>,
     overlay: bool,
     adblock: bool,
+    theme: String,
     data_dir: PathBuf,
     win_w: f64,
     win_h: f64,
@@ -125,6 +131,7 @@ impl Inner {
     fn save_settings(&self) {
         let payload = json!({
             "adblock": self.adblock,
+            "theme": self.theme,
             "window": { "width": self.win_w, "height": self.win_h },
         });
         let _ = std::fs::write(self.data_dir.join("settings.json"), payload.to_string());
@@ -278,6 +285,7 @@ fn state_json(inner: &Inner) -> Value {
         "canBack": active.map(|t| t.hist_idx > 0).unwrap_or(false),
         "canForward": active.map(|t| t.hist_idx + 1 < t.history.len()).unwrap_or(false),
         "adblock": inner.adblock,
+        "theme": inner.theme,
         "activeBlocked": active.map(|t| t.blocked).unwrap_or(0),
         "version": env!("CARGO_PKG_VERSION"),
     })
@@ -408,9 +416,9 @@ fn create_tab(app: &AppHandle, url: Option<String>, activate: bool) -> Result<u3
     let id = {
         let mut g = state.0.lock().unwrap();
         g.next_id += 1;
-        (g.next_id, g.win_w, g.win_h)
+        (g.next_id, g.win_w, g.win_h, g.theme.clone())
     };
-    let (id, win_w, win_h) = (id.0, id.1, id.2);
+    let (id, win_w, win_h, theme) = (id.0, id.1, id.2, id.3);
     let label = format!("tab-{id}");
     let target = url.unwrap_or_else(start_url);
     let initial = webview_url_for(&target);
@@ -441,7 +449,11 @@ fn create_tab(app: &AppHandle, url: Option<String>, activate: bool) -> Result<u3
             });
             NewWindowResponse::Deny
         })
-        .background_color(tauri::window::Color(10, 10, 15, 255));
+        .background_color(if theme == "light" {
+            tauri::window::Color(238, 240, 247, 255)
+        } else {
+            tauri::window::Color(10, 10, 15, 255)
+        });
 
     let mut builder = builder;
     if let Ok(args) = std::env::var("SOUSOU_DEBUG_BROWSER") {
@@ -461,6 +473,7 @@ fn create_tab(app: &AppHandle, url: Option<String>, activate: bool) -> Result<u3
     let _ = webview.hide();
 
     attach_adblock(app, &webview, id);
+    let ext_script_id = attach_extensions(app, &webview, None);
 
     {
         let mut g = state.0.lock().unwrap();
@@ -474,6 +487,7 @@ fn create_tab(app: &AppHandle, url: Option<String>, activate: bool) -> Result<u3
             blocked: 0,
             history: vec![target.clone()],
             hist_idx: 0,
+            ext_script_id,
         });
         if activate {
             g.active_id = Some(id);
@@ -721,6 +735,38 @@ fn attach_adblock(app: &AppHandle, webview: &Webview, tab_id: u32) {
 
 #[cfg(not(windows))]
 fn attach_adblock(_app: &AppHandle, _webview: &Webview, _tab_id: u32) {}
+
+// ---------------------------------------------------------------------------
+// 开源插件注入（WebView2 文档创建时执行）
+// ---------------------------------------------------------------------------
+
+fn attach_extensions(app: &AppHandle, webview: &Webview, old_id: Option<String>) -> Option<String> {
+    let script = extensions::build_injection_script(&extensions::load(app));
+    if script.trim().is_empty() {
+        return None;
+    }
+    extensions::attach_extension_scripts(webview, &script, old_id)
+}
+
+fn refresh_extension_scripts(app: &AppHandle) {
+    let script = extensions::build_injection_script(&extensions::load(app));
+    let targets = {
+        let st = app.state::<BrowserState>();
+        let g = st.0.lock().unwrap();
+        g.tabs
+            .iter()
+            .map(|t| (t.id, t.webview.clone(), t.ext_script_id.clone()))
+            .collect::<Vec<_>>()
+    };
+    for (tab_id, webview, old_id) in targets {
+        let new_id = extensions::attach_extension_scripts(&webview, &script, old_id);
+        let st = app.state::<BrowserState>();
+        let mut g = st.0.lock().unwrap();
+        if let Some(tab) = g.tabs.iter_mut().find(|t| t.id == tab_id) {
+            tab.ext_script_id = new_id;
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // 命令
@@ -982,6 +1028,41 @@ async fn set_overlay(app: AppHandle, show: bool) -> Result<bool, String> {
 }
 
 #[tauri::command]
+async fn sync_theme(app: AppHandle, theme: String) -> Result<bool, String> {
+    let theme = if theme == "light" { "light" } else { "dark" }.to_string();
+    let changed = {
+        let st = app.state::<BrowserState>();
+        let mut g = st.0.lock().unwrap();
+        if g.theme != theme {
+            g.theme = theme.clone();
+            g.save_settings();
+            true
+        } else {
+            false
+        }
+    };
+    if changed {
+        if let Some(win) = app.get_webview_window("main") {
+            let _ = win.set_background_color(Some(tauri::window::Color(
+                if theme == "light" { 238 } else { 10 },
+                if theme == "light" { 240 } else { 10 },
+                if theme == "light" { 247 } else { 15 },
+                255,
+            )));
+        }
+        emit_state(&app);
+    }
+    Ok(changed)
+}
+
+#[tauri::command]
+async fn refresh_extensions(app: AppHandle) -> Result<bool, String> {
+    refresh_extension_scripts(&app);
+    emit_state(&app);
+    Ok(true)
+}
+
+#[tauri::command]
 async fn open_repo() -> Result<bool, String> {
     open_external(REPO_URL);
     Ok(true)
@@ -1017,6 +1098,11 @@ fn main() {
                 .and_then(|v| v.as_bool())
                 .unwrap_or(true);
             ADBLOCK_ON.store(adblock, Ordering::Relaxed);
+            let theme = settings
+                .get("theme")
+                .and_then(|v| v.as_str())
+                .map(|s| if s == "light" { "light" } else { "dark" }.to_string())
+                .unwrap_or_else(|| "dark".to_string());
             let win_w = settings
                 .pointer("/window/width")
                 .and_then(|v| v.as_f64())
@@ -1056,6 +1142,7 @@ fn main() {
                 closed_stack: Vec::new(),
                 overlay: false,
                 adblock,
+                theme,
                 data_dir: data_dir.clone(),
                 win_w,
                 win_h,
@@ -1165,7 +1252,22 @@ fn main() {
             select_tab,
             toggle_adblock,
             set_overlay,
-            open_repo
+            sync_theme,
+            refresh_extensions,
+            open_repo,
+            bookmarks::get_bookmarks,
+            bookmarks::is_bookmarked,
+            bookmarks::add_bookmark,
+            bookmarks::remove_bookmark,
+            bookmarks::update_bookmark,
+            bookmarks::import_bookmarks_html,
+            bookmarks::export_bookmarks_html,
+            extensions::get_extensions,
+            extensions::install_extension,
+            extensions::remove_extension,
+            extensions::set_extension_enabled,
+            extensions::update_extension,
+            extensions::search_extensions
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
