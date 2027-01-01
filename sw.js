@@ -1,11 +1,12 @@
 /*
  * 飕飕丨个人导航 · Service Worker
- * 预缓存全部静态资源，断网也能打开导航页与 Angus 工具集。
- * 资源有变更时请同时更新 VERSION，并核对 PRECACHE 列表。
+ * 策略：网络优先。联网时请求原样走 GitHub Pages，行为与未装 SW 完全一致；
+ * 仅当断网 / 请求失败时回退到缓存，保证离线也能打开导航页与 Angus 工具集。
+ * 资源有变更时请同时更新 VERSION。
  */
 'use strict';
 
-const VERSION = 'sousou-pwa-20270101a';
+const VERSION = 'sousou-pwa-20270102a';
 const CACHE = VERSION;
 
 const PRECACHE = [
@@ -79,39 +80,37 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // 站外请求交给浏览器自身处理
-  event.respondWith(handleRequest(event, request));
+  if (url.pathname.endsWith('/sw.js')) return; // 不拦截 SW 自身脚本，避免更新被缓存套住
+  event.respondWith(networkFirst(request));
 });
 
-async function handleRequest(event, request) {
-  const cache = await caches.open(CACHE);
-  const isNavigation = request.mode === 'navigate';
+async function networkFirst(request) {
+  const url = new URL(request.url);
+  // 统一按「源 + 路径」存缓存，避免不同 ?v= 版本各存一份
+  const cacheKey = new Request(url.origin + url.pathname);
 
-  // 站点资源带 ?v= 破缓存参数，匹配时忽略查询串
-  let cached = await cache.match(request, { ignoreSearch: true });
-  if (!cached && isNavigation) {
-    cached = await cache.match('./index.html', { ignoreSearch: true });
+  try {
+    const response = await fetch(request);
+    // 只缓存正常的 200 响应；404、206、重定向等原样透传给页面
+    if (response && response.status === 200 && response.type === 'basic') {
+      const copy = response.clone();
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put(cacheKey, copy))
+        .catch(() => {});
+    }
+    return response;
+  } catch (err) {
+    // 仅在网络失败（离线）时使用缓存
+    const cache = await caches.open(CACHE);
+    let cached = await cache.match(request, { ignoreSearch: true });
+    if (!cached && request.mode === 'navigate') {
+      cached = await cache.match('./index.html');
+    }
+    if (cached) return cached;
+    return new Response('当前处于离线状态，该资源尚未缓存。', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
   }
-
-  const networkPromise = fetch(request)
-    .then((response) => {
-      if (response && response.ok && response.type === 'basic') {
-        cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
-    })
-    .catch(() => null);
-
-  if (cached) {
-    // 先给缓存（秒开），后台静默更新
-    event.waitUntil(networkPromise.then(() => {}).catch(() => {}));
-    return cached;
-  }
-
-  const fresh = await networkPromise;
-  if (fresh) return fresh;
-
-  return new Response('当前处于离线状态，该资源尚未缓存。', {
-    status: 503,
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
 }
