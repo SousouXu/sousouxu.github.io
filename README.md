@@ -6,6 +6,28 @@
 
 纯静态站点，无构建、无后端、无数据库。所有计算、加密、图片与文本处理都在浏览器本地完成，不上传任何数据。
 
+## 飕飕浏览器
+
+把导航页与工具集装进一款无广告、轻快的浏览器：
+
+- **PC 端（Windows）**：`pc/` 目录下的 Tauri v2 桌面客户端，**不自带内核**，直接复用系统 Microsoft Edge WebView2（开源 Chromium 内核），安装包体积仅数 MB。内置本导航页与 Angus 工具集作为起始页，支持多标签、地址栏 / 必应搜索、后退前进、会话恢复、窗口尺寸记忆、广告与追踪域名拦截（可一键开关），无弹窗、无推荐流、无统计脚本。
+- **手机端（Android）**：站点本身即完整 PWA（`manifest.webmanifest` + `sw.js` 离线缓存 + 192 / 512 / maskable 图标）。用 Chrome 或任意开源轻量浏览器（如 Via 一类）打开站点，「添加到主屏幕」后即以独立 App 方式启动，并支持断网使用导航页与工具集。
+
+### PC 端开发与构建
+
+需要 Rust 工具链（Windows 下需 MSVC 或 GNU 工具链均可）与 Node.js：
+
+```bash
+cd pc
+npm install
+npm run sync       # 同步根站点到 pc/web/site，并剔除第三方统计
+npm run build      # 生成 release 可执行文件与 NSIS 安装包
+```
+
+> 广告拦截表内嵌在 `pc/src-tauri/assets/blocklist.txt`（约 8.6 万条，来源 [StevenBlack/hosts](https://github.com/StevenBlack/hosts)，MIT）。需要更新时运行 `npm run blocklist` 重新生成。
+>
+> 产物位于 `pc/src-tauri/target/release/`（`sousou-browser.exe` 与 `bundle/nsis/` 下的安装包）。首次运行若系统缺少 WebView2，安装包会自动引导下载。
+
 ## 功能
 
 ### 导航首页
@@ -47,6 +69,9 @@
 ├── js/                  主题、工作台引擎、搜索等脚本
 ├── img/                 徽标、壁纸、favicon 与分享封面
 ├── fonts/               本地字体
+├── manifest.webmanifest PWA 清单（手机端「添加到主屏幕」）
+├── sw.js                Service Worker 离线缓存
+├── pc/                  PC 桌面客户端（Tauri v2 超薄外壳，复用系统 WebView2）
 ├── robots.txt           爬虫规则
 └── sitemap.xml          站点地图
 ```
@@ -59,7 +84,7 @@
 python -m http.server 8765
 ```
 
-然后访问 `http://127.0.0.1:8765/`。工具页在工作台中以 `?embed=1` 嵌入，独立打开则显示完整页头。
+然后访问 `http://127.0.0.1:8765/`。工具页在工作台中以 `?embed=1` 嵌入，独立打开则显示完整页头。Service Worker 仅在 HTTPS 或 localhost / 127.0.0.1 下生效。
 
 ## 部署
 
@@ -68,4 +93,5 @@ python -m http.server 8765
 ## 许可与致谢
 
 - 代码沿用 [MIT License](LICENSE)，页脚的知识共享图标遵循 CC BY-NC-SA 4.0。
+- PC 客户端基于 [Tauri](https://tauri.app/) 与系统 WebView2；广告拦截表来自 [StevenBlack/hosts](https://github.com/StevenBlack/hosts)（MIT）。
 - 首页形态参考 [Morey 丨个人导航](https://amiron0188.github.io/daohang/)。

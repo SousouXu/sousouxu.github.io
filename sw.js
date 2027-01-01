@@ -1,0 +1,117 @@
+/*
+ * 飕飕丨个人导航 · Service Worker
+ * 预缓存全部静态资源，断网也能打开导航页与 Angus 工具集。
+ * 资源有变更时请同时更新 VERSION，并核对 PRECACHE 列表。
+ */
+'use strict';
+
+const VERSION = 'sousou-pwa-20270101a';
+const CACHE = VERSION;
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './tool.html',
+  './office.html',
+  './manifest.webmanifest',
+  './css/font-awesome.min.css',
+  './css/m_dh.style.css',
+  './css/office-tool.css',
+  './css/semantic.min.css',
+  './css/tool-theme.css',
+  './css/tool-tw.css',
+  './css/tool.css',
+  './js/checkIE.js',
+  './js/checkOs.js',
+  './js/search.js',
+  './js/superplaceholder.js',
+  './js/theme-boot.js',
+  './js/theme.js',
+  './js/tool-theme.js',
+  './js/toolset.js',
+  './img/apple-touch-icon.png',
+  './img/brand-mark.svg',
+  './img/cc-by-nc-sa.svg',
+  './img/favicon-32.png',
+  './img/icon-bg6.webp',
+  './img/icon-left-font-monochrome-black.png',
+  './img/og-cover.jpg',
+  './img/wallpaper-1.svg',
+  './img/wallpaper-2.svg',
+  './img/wallpaper-3.svg',
+  './img/zhijianhuajianghu4.png',
+  './img/pwa-192.png',
+  './img/pwa-512.png',
+  './img/pwa-maskable-512.png',
+  './fonts/fontawesome-webfont.ttf',
+  './fonts/fontawesome-webfont.woff',
+  './fonts/fontawesome-webfont.woff2',
+  './tool/NTC热敏电阻计算器.html',
+  './tool/发热片温升计算工具.html',
+  './tool/图片压缩转换工具.html',
+  './tool/文字加密工具.html',
+  './tool/文本对比工具.html',
+  './tool/电池续航计算工具.html',
+  './tool/电源IC电压计算工具.html',
+  './tool/鼠绘板.html',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // 站外请求交给浏览器自身处理
+  event.respondWith(handleRequest(event, request));
+});
+
+async function handleRequest(event, request) {
+  const cache = await caches.open(CACHE);
+  const isNavigation = request.mode === 'navigate';
+
+  // 站点资源带 ?v= 破缓存参数，匹配时忽略查询串
+  let cached = await cache.match(request, { ignoreSearch: true });
+  if (!cached && isNavigation) {
+    cached = await cache.match('./index.html', { ignoreSearch: true });
+  }
+
+  const networkPromise = fetch(request)
+    .then((response) => {
+      if (response && response.ok && response.type === 'basic') {
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    // 先给缓存（秒开），后台静默更新
+    event.waitUntil(networkPromise.then(() => {}).catch(() => {}));
+    return cached;
+  }
+
+  const fresh = await networkPromise;
+  if (fresh) return fresh;
+
+  return new Response('当前处于离线状态，该资源尚未缓存。', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}

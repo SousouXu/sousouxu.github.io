@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>飕飕浏览器</title>
+  <link rel="stylesheet" href="chrome.css">
+</head>
+<body>
+  <!-- 标签栏（兼作窗口拖拽区） -->
+  <header id="tabbar" data-tauri-drag-region>
+    <button id="brandBtn" class="brand-btn" title="打开导航首页" aria-label="打开导航首页">
+      <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+        <path fill="currentColor" opacity=".38" d="M12 30a20 20 0 0 1 17-16l1.5 3.6a17 17 0 0 0-14 13.6z"/>
+        <path fill="currentColor" d="M54 9C46 19 35 30 22 43l-4.4-4.4C29 27 41 17 54 9z"/>
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="2.8" opacity=".32" d="M51 34a20 20 0 0 1-11 14"/>
+          <path stroke-width="2.8" d="M14 37Q18 42 23 44"/>
+          <path stroke-width="2.6" d="M18 42 12 48"/>
+          <path stroke-width="2.2" opacity=".8" d="M12 48Q7 53 9 58"/>
+          <path stroke-width="1.8" opacity=".38" d="M12 48Q5 51 5 55"/>
+        </g>
+      </svg>
+    </button>
+
+    <div id="tabs" role="tablist" aria-label="标签页"></div>
+
+    <button id="newTabBtn" class="icon-btn" title="新建标签页 (Ctrl+T)" aria-label="新建标签页">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+
+    <div class="tabbar-fill" data-tauri-drag-region></div>
+
+    <div class="win-controls">
+      <button id="winMin" class="win-btn" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+      <button id="winMax" class="win-btn" title="最大化 / 还原" aria-label="最大化">
+        <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1"/></svg>
+      </button>
+      <button id="winClose" class="win-btn close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 工具栏 -->
+  <div id="toolbar">
+    <div class="nav-group">
+      <button id="backBtn" class="icon-btn" title="后退 (Alt+←)" aria-label="后退">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M9 12h10"/></svg>
+      </button>
+      <button id="fwdBtn" class="icon-btn" title="前进 (Alt+→)" aria-label="前进">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/><path d="M15 12H5"/></svg>
+      </button>
+      <button id="reloadBtn" class="icon-btn" title="刷新 (F5)" aria-label="刷新">
+        <svg class="icon-reload" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+        <svg class="icon-stop" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button id="homeBtn" class="icon-btn" title="导航首页" aria-label="导航首页">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.2V20h13v-9.8"/></svg>
+      </button>
+    </div>
+
+    <div id="omnibox">
+      <button id="shieldBtn" class="shield-btn" title="广告拦截" aria-label="广告拦截">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 2.8v5.3c0 4.5-2.9 8.1-7 10-4.1-1.9-7-5.5-7-10V5.8L12 3z"/>
+          <path d="M9 12l2.2 2.2L15.2 10"/>
+        </svg>
+        <span id="shieldCount"></span>
+      </button>
+      <input id="address" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="搜索或输入网址" aria-label="地址栏">
+    </div>
+
+    <div class="toolbar-right">
+      <button id="menuBtn" class="icon-btn" title="菜单" aria-label="菜单">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5.2" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.8" r="1.7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 全窗口浮层：菜单 / 标签页右键菜单 / 关于 -->
+  <div id="overlay" hidden>
+    <div id="menuPanel" class="panel menu-panel" hidden>
+      <button class="menu-item" data-action="new-tab"><span>新建标签页</span><kbd>Ctrl+T</kbd></button>
+      <button class="menu-item" data-action="home"><span>打开导航首页</span></button>
+      <button class="menu-item" data-action="reopen"><span>恢复关闭的标签页</span><kbd>Ctrl+Shift+T</kbd></button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-action="adblock">
+        <span class="check" id="adblockCheck">✓</span>
+        <span id="adblockLabel">广告拦截</span>
+      </button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-action="repo"><span>项目主页（GitHub）</span></button>
+      <button class="menu-item" data-action="about"><span>关于飕飕浏览器</span></button>
+    </div>
+
+    <div id="tabMenuPanel" class="panel menu-panel" hidden>
+      <button class="menu-item" data-tab-action="close"><span>关闭标签页</span><kbd>Ctrl+W</kbd></button>
+      <button class="menu-item" data-tab-action="close-others"><span>关闭其他标签页</span></button>
+      <button class="menu-item" data-tab-action="close-right"><span>关闭右侧标签页</span></button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-tab-action="new-tab"><span>新建标签页</span><kbd>Ctrl+T</kbd></button>
+    </div>
+
+    <div id="aboutPanel" class="panel about-panel" hidden>
+      <div class="about-head">
+        <img src="site/img/pwa-192.png" width="52" height="52" alt="">
+        <div>
+          <h2>飕飕浏览器</h2>
+          <p id="aboutVersion">v1.0.0</p>
+        </div>
+      </div>
+      <p class="about-desc">超轻量无广告浏览器 · 系统 WebView2（开源 Chromium 内核）</p>
+      <ul class="about-list">
+        <li>内置飕飕个人导航与 Angus 工具集，本地秒开</li>
+        <li>无弹窗、无推荐流、无第三方统计脚本</li>
+        <li>内置广告与追踪域名拦截，可一键开关</li>
+        <li>开源免费（MIT License），代码托管于 GitHub</li>
+      </ul>
+      <div class="about-actions">
+        <button id="aboutRepoBtn" class="btn">项目主页</button>
+        <button id="aboutOkBtn" class="btn primary">好的</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="chrome.js"></script>
+</body>
+</html>
