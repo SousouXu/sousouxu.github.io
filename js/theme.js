@@ -144,6 +144,9 @@
             root.style.removeProperty('--bg-photo');
             root.style.removeProperty('--bg-veil');
             root.setAttribute('data-bg', bg);
+            if (bgUrlInput) {
+                bgUrlInput.value = '';
+            }
         }
         bgButtons.forEach(function (btn) {
             var active = btn.getAttribute('data-bg') === bg;
@@ -161,6 +164,9 @@
             localStorage.setItem(STORAGE_BG, bg);
             if (typeof url === 'string' && url) {
                 localStorage.setItem(STORAGE_BG_URL, url);
+            } else {
+                // 切回预设背景时清掉旧的自定义链接，避免下次进入设置面板仍回填过期地址
+                localStorage.removeItem(STORAGE_BG_URL);
             }
         } catch (e) {
             /* 隐私模式下无法写入时忽略 */
@@ -171,8 +177,6 @@
         var data = readBgFromStorage();
         applyBg(data.bg, data.url);
         if (bgUrlInput && data.bg === 'custom') {
-            bgUrlInput.value = data.url;
-        } else if (bgUrlInput && data.url && !bgUrlInput.value) {
             bgUrlInput.value = data.url;
         }
     }

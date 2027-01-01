@@ -46,6 +46,12 @@
     } catch (e) {
         bg = 'default';
     }
+    // 首屏路径与 theme.js 的 isValidBgUrl 保持一致：拦截可执行伪协议与非图片 data:
+    if (/^\s*(javascript|vbscript|file)\s*:/i.test(bgUrl) ||
+        (/^\s*data:/i.test(bgUrl) && !/^\s*data:image\//i.test(bgUrl))) {
+        bgUrl = '';
+        bg = 'default';
+    }
     root.setAttribute('data-bg', bg);
     if (bg === 'custom') {
         var absBgUrl = bgUrl;
