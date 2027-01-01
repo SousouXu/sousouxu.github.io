@@ -115,7 +115,7 @@
           <span class="cipher-meta">复制乱码密文即可分享 · 开头可自定义</span>
           <div class="cipher-prefix">
             <label class="cipher-prefix-label" for="prefixInput">密文开头</label>
-            <input type="text" id="prefixInput" class="ot-input" value="ANGUS1" maxlength="24" spellcheck="false" autocomplete="off" title="可自定义密文开头，留空则不加开头；仅作标记，不影响加密强度">
+            <input type="text" id="prefixInput" class="ot-input" value="A" maxlength="24" spellcheck="false" autocomplete="off" title="可自定义密文开头，留空则不加开头；仅作标记，不影响加密强度">
             <button type="button" class="cipher-prefix-rand" id="prefixRandom" title="随机生成开头" aria-label="随机生成开头">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.1"/><path d="M20 4v7h-7"/></svg>
             </button>
@@ -196,7 +196,7 @@
   (function () {
     'use strict';
 
-    var DEFAULT_PREFIX = 'ANGUS1';
+    var DEFAULT_PREFIX = 'A';
     var ITERATIONS = 150000;
     var SALT_LEN = 16;
     var IV_LEN = 12;
