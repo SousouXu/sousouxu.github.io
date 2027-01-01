@@ -11,3 +11,6 @@ pc/.cache/
 
 # 本地工作区记忆
 .workbuddy/
+
+# 预览工具产生的临时文件
+*.miora

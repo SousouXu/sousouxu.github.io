@@ -23,7 +23,7 @@
 | Windows x64 | `SousouBrowser-v0.1.0-win-x64-portable.zip` | 免安装版，解压后双击 `sousou-browser.exe`（须与同目录 `WebView2Loader.dll` 一起） |
 | Android / 手机 | `SousouBrowser-v0.1.0-pwa.zip` | PWA 站点离线包，含全部静态资源、`manifest` 与 `sw.js`，可自行托管；也可直接在手机浏览器打开在线站点后「添加到主屏幕」 |
 
-> 应用图标为圆角半透矢量图，源文件 [`img/app-icon.svg`](img/app-icon.svg)（512 视口、圆角约 23%、底板不透明度 0.85、四角透明）；PWA 的 `pwa-192.png` / `pwa-512.png` 与 Windows 客户端 `pc/src-tauri/icons/` 全套图标均由它导出。
+> 应用图标为透明底矢量图，源文件 [`img/app-icon.svg`](img/app-icon.svg)（512 视口、背景全透明；外圈三条暖色「剑风」弧线——珊瑚橙红 / 琥珀金 / 蜜桃粉，形状一致、由粗到细收尖、均匀相隔 120°；中央为暖墨色「风剑」徽标）；PWA 的 `pwa-192.png` / `pwa-512.png` 与 Windows 客户端 `pc/src-tauri/icons/` 全套图标均由它导出。Android 专用 `pwa-maskable-512.png` 按规范保留不透明底板。
 
 ### PC 端开发与构建
 
