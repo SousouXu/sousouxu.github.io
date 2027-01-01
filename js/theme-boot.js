@@ -2,7 +2,7 @@
  * 首屏同步脚本（须在样式渲染前同步加载，避免闪屏）
  * 1. 主题：读取 sousou-theme（白天 / 黑夜 / 自动 / 跟随系统）并写入 <html data-theme data-theme-mode>
  * 2. 背景：读取 sousou-bg / sousou-bg-url，预设写 data-bg，自定义网络图注入 --bg-photo 变量
- * 3. 侧栏：桌面端读取 sousou-sidebar，折叠状态首屏生效（仅工具集页面有对应样式）
+ * 3. 侧栏：工具集页面默认展开侧边栏（折叠仅本次会话生效，刷新后恢复展开）
  * 站点 index.html、tool.html、office.html 共用本文件，完整交互逻辑见 js/theme.js
  */
 (function () {
@@ -58,13 +58,4 @@
         root.style.setProperty('--bg-veil', 'var(--bg-veil-photo)');
     }
 
-    /* ---------- 侧边栏折叠状态（仅工具集页面生效） ---------- */
-    try {
-        if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches &&
-            localStorage.getItem('sousou-sidebar') === 'collapsed') {
-            root.classList.add('side-collapsed');
-        }
-    } catch (e) {
-        /* 隐私模式读取失败时按展开处理 */
-    }
 })();

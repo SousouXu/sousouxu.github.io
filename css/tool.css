@@ -180,7 +180,7 @@ input {
     gap: 12px;
 }
 
-/* 侧栏顶部工具行：左「返回导航页」、右「隐藏菜单」 */
+/* 侧栏顶部工具行：左「主页」键；桌面端隐藏菜单统一由顶栏菜单键负责 */
 .side-tools {
     display: flex;
     align-items: center;
@@ -188,7 +188,7 @@ input {
     gap: 10px;
 }
 
-/* 返回导航页图标（侧栏内 / 顶栏左端共用） */
+/* 主页键（侧栏内 / 顶栏左端共用） */
 .back-btn {
     flex: none;
     width: 36px;
@@ -275,6 +275,8 @@ input {
 }
 
 .side-close {
+    /* 桌面端隐藏：与顶栏菜单键融合为一个（仅移动端抽屉需要单独关闭键） */
+    display: none;
     flex: none;
     width: 36px;
     height: 36px;
@@ -282,7 +284,6 @@ input {
     border: 1px solid var(--panel-border);
     background: var(--chip-bg);
     color: var(--text-dim);
-    display: grid;
     place-items: center;
     cursor: pointer;
     transition: color 0.25s, border-color 0.25s, background-color 0.25s;

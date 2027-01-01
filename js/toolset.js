@@ -7,14 +7,13 @@
  * - 支持 ?tool=xxx 深链：地址栏随当前工具更新（replaceState），刷新 / 分享保持当前工具，
  *   但不会因切换工具反复堆叠浏览历史，浏览器「返回」可直接退出工具集回到导航页
  * - 切换工具时回到页面顶部、新面板淡入过渡、焦点移到工具标题，操作更连贯
- * - 侧边栏：桌面端可隐藏并记忆状态（localStorage: sousou-sidebar），移动端为抽屉菜单
+ * - 侧边栏：桌面端由顶栏单个菜单键开合（默认展开，刷新后恢复展开），移动端为抽屉菜单
  * - 主题与站点共用 localStorage 键 sousou-theme，白天 / 黑夜 / 自动 / 跟随系统保持一致
  */
 (function () {
     'use strict';
 
     var STORAGE_KEY = 'sousou-theme';
-    var SIDEBAR_KEY = 'sousou-sidebar';
     var TOOL_QUERY_PREFIX = '?embed=1';
 
     /* ---------- 图标 ---------- */
@@ -645,21 +644,14 @@
         syncMenuBtn();
     }
 
-    function setCollapsed(collapsed, persist) {
+    function setCollapsed(collapsed) {
         root.classList.toggle('side-collapsed', collapsed);
-        if (persist) {
-            try {
-                localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'open');
-            } catch (e) {
-                /* 写入失败时仅本次会话生效 */
-            }
-        }
         syncMenuBtn();
     }
 
     menuBtn.addEventListener('click', function () {
         if (isDesktopLayout()) {
-            setCollapsed(!isSideCollapsed(), true);
+            setCollapsed(!isSideCollapsed());
         } else if (isDrawerOpen()) {
             closeMenu();
         } else {
@@ -669,7 +661,7 @@
 
     sideClose.addEventListener('click', function () {
         if (isDesktopLayout()) {
-            setCollapsed(true, true);
+            setCollapsed(true);
         } else {
             closeMenu();
         }
