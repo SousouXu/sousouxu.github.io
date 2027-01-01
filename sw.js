@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const VERSION = 'sousou-pwa-20270102a';
+const VERSION = 'sousou-pwa-20270102b';
 const CACHE = VERSION;
 
 const PRECACHE = [
