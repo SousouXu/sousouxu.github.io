@@ -395,3 +395,74 @@ html[data-theme="dark"] svg line[stroke="#64748b"] {
 html[data-theme="dark"] svg text[fill="#64748b"] {
     fill: #94a3b8 !important;
 }
+
+/* ---------- 工具页左上角导航：返回上一级 / 返回导航页 ----------
+   独立访问时显示在页面标题区左上角；?embed=1 嵌入工具集工作台时标题区整体隐藏，不重复展示 */
+.tool-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tool-nav-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #d5dbe5;
+    background: rgba(255, 255, 255, 0.9);
+    color: #4b5563;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease,
+        box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tool-nav-btn:hover {
+    color: #2563eb;
+    border-color: #93c5fd;
+    background: #eff6ff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+}
+
+.tool-nav-btn:active {
+    transform: scale(0.94);
+}
+
+.tool-nav-btn:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+.tool-nav-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+html[data-theme="dark"] .tool-nav-btn {
+    border-color: var(--t-border);
+    background: var(--t-surface);
+    color: var(--t-text-2);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .tool-nav-btn:hover {
+    color: #93c5fd;
+    border-color: var(--t-blue-line);
+    background: var(--t-blue-soft);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 767px) {
+    .tool-nav {
+        position: static;
+        justify-content: flex-start;
+        margin-bottom: 12px;
+    }
+}
