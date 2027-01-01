@@ -1,210 +1,72 @@
-const sInfor = document.getElementById("search");
-const sBaidu = document.getElementById("baidu");
-const sGoogle = document.getElementById("google");
-const sBing = document.getElementById("bing");
-const sGitHub = document.getElementById("github");
-const sGitee = document.getElementById("gitee");
-const sZhihu = document.getElementById('zhihu');
-const sJd = document.getElementById('jd');
-const sTaoBao = document.getElementById('taobao');
-const s1688 = document.getElementById('1688');
-const sYouTube = document.getElementById('youtube')
-const sBilibili = document.getElementById("bilibili");
-const sYingshi = document.getElementById("yingshi");
-const sWangpan = document.getElementById("wangpan");
-const syuque = document.getElementById("yuque");
-const sFanyi = document.getElementById("fanyi");
-const sAI = document.getElementById("AI");
-const sBt = document.getElementById("bt");
-//isEmpty;
-let isEmpty =function (obj)  {
-    if (obj === null) return true;
-    if (typeof obj === 'undefined') {
-      return true;
+/*
+ * 多引擎搜索
+ * - 点击引擎按钮：输入为空时打开该引擎首页，否则用输入内容搜索
+ * - 在搜索框内按回车：使用必应搜索（只监听 #search，不干扰页面上的其它输入框与按钮）
+ */
+(function () {
+    'use strict';
+
+    var input = document.getElementById('search');
+    if (!input) {
+        return;
     }
-    if (typeof obj === 'string') {
-        let reg = new RegExp("^([ ]+)|([　]+)$");
-        //判断有空格，如果有空格，删除左边空格；
-        if( reg.test(obj)){
-            obj=obj.replace(/(^\s*)/g,"");
+
+    var ENGINES = {
+        google: { p: 'https://www.google.com/search?q=', n: '&gws_rd=cr&nfpr=1&newwindow=1&num=30', home: 'https://www.google.com/webhp?gws_rd=cr&nfpr=1&newwindow=1&num=30' },
+        bing: { p: 'https://cn.bing.com/search?q=', n: '&ensearch=1&FORM=BESBTB', home: 'https://www4.bing.com/?scope=web&FORM=BESBTB' },
+        baidu: { p: 'https://www.baidu.com/s?wd=', n: '', home: 'https://www.baidu.com/' },
+        github: { p: 'https://github.com/search?q=', n: '', home: 'https://github.com' },
+        gitee: { p: 'https://so.gitee.com/?q=', n: '', home: 'https://gitee.com/' },
+        zhihu: { p: 'https://www.zhihu.com/search?q=', n: '&type=content&utm_content=search_hot', home: 'https://www.zhihu.com/' },
+        jd: { p: 'https://search.jd.com/Search?enc=utf-8&keyword=', n: '', home: 'https://search.jd.com/' },
+        taobao: { p: 'https://s.taobao.com/search?q=', n: '&taoke_type=1', home: 'https://s.taobao.com/' },
+        '1688': { p: 'https://www.1688.com/zw/page.html?hpageId=old-sem-pc-list&keywords=', n: '', home: 'https://www.1688.com/' },
+        youtube: { p: 'https://www.youtube.com/results?search_query=', n: '', home: 'https://www.youtube.com/' },
+        bilibili: { p: 'https://search.bilibili.com/all?keyword=', n: '', home: 'https://search.bilibili.com/' },
+        yingshi: { p: 'http://s.btwuji.com/plus/so.php?typeid=1&keyword=', n: '', home: 'https://dytt.dytt8.net/' },
+        wangpan: { p: 'https://www.dashengpan.com/#/main/search?keyword=', n: '&restype=3', home: 'https://www.dashengpan.com/' },
+        yuque: { p: 'https://www.yuque.com/search?q=', n: '&type=content&scope=%2F&tab=public&p=1&sence=modal', home: 'https://www.yuque.com/dashboard' },
+        fanyi: { p: 'https://www.deepl.com/zh/translator#zh/en/', n: '', home: 'https://fanyi.qq.com/' },
+        AI: { p: 'https://metaso.cn/?q=', n: '&', home: 'https://metaso.cn/' },
+        bt: { p: 'https://sh.btlm.one/', n: '', home: 'https://so.btlm.pro/' }
+    };
+
+    function openUrl(url) {
+        window.open(url, '_blank', 'noopener');
+    }
+
+    function searchWith(engine) {
+        var q = input.value.trim();
+        if (!q) {
+            openUrl(engine.home);
+            return;
         }
-
-      if (obj === "") {
-        return true;
-      }
-
-
+        openUrl(engine.p + encodeURIComponent(q) + engine.n);
     }
-    return false;
-}
-//doAction 搜索跳转方法
-/*  
-p：搜索网址前段 
-n: 搜到网址后段
-h: 搜索首页
-*/
-let doAction=function(p,n,s){
-    if(isEmpty(sInfor.value)){
-        window.open(s);
-    }else{
-        window.open(p+sInfor.value+n);
-    }
-    
-}
 
-//拼接网址
-let p='';
-let n='';
-let s=''
-
-//Google
-sGoogle.onclick=function(){
-      p="https://www.google.com/search?q=";
-
-    n="&gws_rd=cr&nfpr=1&newwindow=1&num=30";
-
-    s='https://www.google.com/webhp?gws_rd=cr&nfpr=1&newwindow=1&num=30';
-   doAction(p,n,s);
-
-}
-
-//BaiDu
-sBaidu.onclick= function()  {
-    p="https://www.baidu.com/s?wd=";
-    doAction(p,'',p);
-};
-document.onkeydown = function (e) { // 回车提交表单
-    // 兼容FF和IE和Opera
-        var theEvent = window.event || e;
-        var code = theEvent.keyCode || theEvent.which || theEvent.charCode;
-        if (code == 13) {   
-          p='https://cn.bing.com/search?q=';
-    n='&ensearch=1&FORM=BESBTB'
-    s='https://www4.bing.com/?scope=web&FORM=BESBTB';
-                doAction(p,n,s);
-            };
+    Object.keys(ENGINES).forEach(function (key) {
+        var btn = document.getElementById(key);
+        if (!btn) {
+            return;
         }
-    
-//Bing
-sBing.onclick=function () {
-    p='https://cn.bing.com/search?q=';
-    n='&ensearch=1&FORM=BESBTB'
-    s='https://www4.bing.com/?scope=web&FORM=BESBTB';
-    doAction(p,n,s);
-}
+        btn.addEventListener('click', function () {
+            searchWith(ENGINES[key]);
+        });
+    });
 
-//GitHub
-sGitHub.onclick= function () {
-    p='https://github.com/search?q=';
-    n='';
-    s='https://github.com'
-    doAction(p,n,s);
-}
+    input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) {
+            return;
+        }
+        e.preventDefault();
+        searchWith(ENGINES.bing);
+    });
 
-//Gitee
-sGitee.onclick = function () {
-    p='https://so.gitee.com/?q=';
-    n='';
-    s='https://gitee.com/'
-    doAction(p,n,s);
-}
-
-//Zhihu
-sZhihu.onclick= function () {
-    p='https://www.zhihu.com/search?q=';
-    n='&type=content&utm_content=search_hot';
-    s='https://www.zhihu.com/'
-    doAction(p,n,s);
-}
-//jd
-sJd.onclick = function () {
-    p='https://search.jd.com/Search?enc=utf-8&keyword=';
-    n='';
-    s='https://search.jd.com/'
-    doAction(p,n,s);
-}
-//TaoBao
-sTaoBao.onclick =function () {
-    p='https://s.taobao.com/search?q=';
-    n='&taoke_type=1';
-    s='https://s.taobao.com/';
-    doAction(p,n,s);
-}
-//1688
-s1688.onclick =function () {
-    p='https://www.1688.com/zw/page.html?hpageId=old-sem-pc-list&keywords=';
-    n='';
-    s='https://www.1688.com/';
-    doAction(p,n,s);
-}
-//YouTube
-sYouTube.onclick =function () {
-    p='https://www.youtube.com/results?search_query=';
-    n='';
-    s='https://www.youtube.com/'
-    doAction(p,n,p);
-}
-
-//Bilibili
-sBilibili.onclick =function () {
-    p='https://search.bilibili.com/all?keyword=';
-    n='';
-    s='https://search.bilibili.com/'
-    doAction(p,n,s);
-}
-
-//YingShi
-sYingshi.onclick = function () {
-    p='http://s.btwuji.com/plus/so.php?typeid=1&keyword=';
-    n='';
-    s='https://dytt.dytt8.net/';
-    doAction(p,n,s);
-}
-
-//Wangpan
-sWangpan.onclick = function () {
-    p='https://www.dashengpan.com/#/main/search?keyword=';
-    n='&restype=3';
-    s='www.dashengpan.com/'
-    doAction(p,n,s);
-}
-
-//语雀
-syuque.onclick = function () {
-    p='https://www.yuque.com/search?q=';
-    n='&type=content&scope=%2F&tab=public&p=1&sence=modal';
-    s='https://www.yuque.com/dashboard'//语雀
-    doAction(p,n,s);
-}
-
-//翻译
-sFanyi.onclick = function (){
-    p='https://www.deepl.com/zh/translator#zh/en/';//deepl
-    n='';
-    s='https://fanyi.qq.com/';//腾讯翻译君
-    doAction(p,n,s);
-}
-
-//AI
-sAI.onclick = function (){
-    p='https://metaso.cn/?q=';
-    n='&';
-    s='https://metaso.cn/';
-    doAction(p,n,s);
-}
-
-//BT
-sBt.onclick = function () {
-    p='https://sh.btlm.one/';
-    n='';
-    s='https://so.btlm.pro/'//BT联盟
-    doAction(p,n,s);
-}
-console.log("                                  ");
-console.log("   - 欢迎来到Sousou的个人导航 -     ");
-console.log("===============================");
-console.log("                          ");
-console.log("       Hallo，你好啊~      ");
-console.log("                          ");
-console.log("===============================")
-
+    console.log('                                  ');
+    console.log('   - 欢迎来到Sousou的个人导航 -     ');
+    console.log('===============================');
+    console.log('                          ');
+    console.log('       Hallo，你好啊~      ');
+    console.log('                          ');
+    console.log('===============================');
+})();

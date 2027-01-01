@@ -2,69 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="description" content="NTC热敏电阻计算器：根据 B 值、温度与阻值相互换算，覆盖常用 NTC 测温计算场景。">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NTC 热敏电阻计算器 | Angus</title>
-  <!-- 外部资源 -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 本地样式：Tailwind 编译产物 + FontAwesome（由 jsDelivr 本地化，离线可用） -->
+  <link rel="stylesheet" href="../css/tool-tw.css?v=20270101b">
+  <link rel="stylesheet" href="../css/font-awesome.min.css?v=4.7.0">
 
-  <!-- Tailwind 配置 -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: '#3b82f6',
-            secondary: '#64748b',
-            success: '#10b981',
-            danger: '#ef4444',
-            warning: '#f59e0b',
-            info: '#06b6d4',
-            light: '#f3f4f6',
-            dark: '#1f2937',
-            angus: '#2563eb'
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          boxShadow: {
-            'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-            'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-          }
-        }
-      }
-    }
-  </script>
 
-  <!-- 自定义工具类 -->
-  <style type="text/tailwindcss">
-    @layer utilities {
-      .content-auto { content-visibility: auto; }
-      .transition-all-300 { transition: all 0.3s ease; }
-      .input-focus {
-        @apply focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none;
-      }
-      .btn {
-        @apply px-4 py-2 rounded-md font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-offset-2;
-      }
-      .btn-primary { @apply bg-primary text-white hover:bg-blue-600 focus:ring-blue-500; }
-      .btn-outline { @apply border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500; }
-      .card { @apply bg-white rounded-lg shadow-card p-6 transition-all-300 hover:shadow-card-hover; }
-      .form-label { @apply block text-sm font-medium text-gray-700 mb-1; }
-      .form-input { @apply w-full px-3 py-2 border border-gray-300 rounded-md input-focus; }
-      .form-group { @apply mb-4; }
-      .result-value { @apply text-2xl font-bold text-primary; }
-      .formula { @apply bg-gray-50 p-3 rounded-md font-mono text-sm my-2 overflow-x-auto whitespace-pre-wrap; }
-      .angus-signature { @apply text-angus font-medium; }
-      .tbl-scroll { @apply max-h-80 overflow-auto border border-gray-200 rounded-md; }
-      .reftable { @apply w-full text-sm border-collapse; }
-      .reftable th { @apply sticky top-0 bg-gray-100 text-gray-600 text-xs uppercase px-3 py-2 text-right; }
-      .reftable td { @apply border-b border-gray-100 px-3 py-1.5 text-right text-gray-700 tabular-nums; }
-      .reftable th:first-child, .reftable td:first-child { @apply text-left; }
-      .reftable tbody tr:nth-child(even) { @apply bg-gray-50; }
-      .reftable tbody tr.hi { @apply bg-blue-50 text-angus font-semibold; }
-    }
-  </style>
 
   <!-- 嵌入模式：被电子工具集工作台以 ?embed=1 载入时隐藏页面自带标题 -->
   <style>
@@ -74,8 +21,8 @@
   </style>
 
   <!-- 主题同步：独立访问跟随站点主题，嵌入工作台时实时跟随父页面 -->
-  <link rel="stylesheet" href="../css/tool-theme.css">
-  <script src="../js/tool-theme.js"></script>
+  <link rel="stylesheet" href="../css/tool-theme.css?v=20270101b">
+  <script src="../js/tool-theme.js?v=20270101b"></script>
 </head>
 
 <body class="bg-gray-50 min-h-screen">

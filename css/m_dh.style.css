@@ -9,7 +9,7 @@
     --body-bg-image:
         radial-gradient(900px 480px at 50% -6%, rgba(252, 37, 37, 0.16), transparent 62%),
         linear-gradient(180deg, rgba(10, 10, 15, 0.48) 0%, rgba(10, 10, 15, 0.74) 100%),
-        url("../img/icon-bg6.png");
+        url("../img/icon-bg6.webp");
 
     --text-main: #ffffff;
     --text-muted: #c9c9d6;
