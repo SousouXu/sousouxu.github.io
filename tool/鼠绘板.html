@@ -25,6 +25,11 @@
       --brand-tint:rgba(37,99,235,.1); --brand-tint-soft:rgba(37,99,235,.05);
       --checker:#e4e8ef; --checker-border:#8d99aa;
       --board-checker:#eef1f6;
+      /* 画布纸面与浮层：跟随主题，导出时纸面同色 */
+      --paper:#ffffff;
+      --info-bg:rgba(255,255,255,.88); --info-border:#e5e7eb; --info-text:#6b7280;
+      --indicator-ring:rgba(255,255,255,.9); --indicator-halo:rgba(31,39,51,.35);
+      --indicator-eraser-bg:rgba(255,255,255,.35); --indicator-eraser-border:#64748b;
       --dot-ring:rgba(75,85,99,.4);
       --toast-bg:#1f2937; --toast-text:#ffffff;
       --handle-shadow:3px 0 8px rgba(0,0,0,.06);
@@ -43,6 +48,10 @@
       --brand-tint:rgba(96,165,250,.16); --brand-tint-soft:rgba(96,165,250,.08);
       --checker:#232838; --checker-border:#4b5568;
       --board-checker:#242a3d;
+      --paper:#191d2a;
+      --info-bg:rgba(25,29,42,.86); --info-border:#2b3142; --info-text:#9aa3b8;
+      --indicator-ring:rgba(15,17,24,.9); --indicator-halo:rgba(0,0,0,.55);
+      --indicator-eraser-bg:rgba(231,233,242,.1); --indicator-eraser-border:#94a3b8;
       --dot-ring:rgba(203,209,226,.35);
       --toast-bg:#e2e6f0; --toast-text:#111827;
       --handle-shadow:3px 0 10px rgba(0,0,0,.45);
@@ -194,18 +203,19 @@
       position:relative;width:100%;height:100%;border:1px solid var(--border);border-radius:10px;
       overflow:hidden;background:var(--panel);box-shadow:var(--shadow-card);
     }
-    #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;}
+    #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;transition:background-color .25s ease;}
     #board.checker{
       background-image:
         linear-gradient(45deg,var(--board-checker) 25%,transparent 25%,transparent 75%,var(--board-checker) 75%),
         linear-gradient(45deg,var(--board-checker) 25%,transparent 25%,transparent 75%,var(--board-checker) 75%);
       background-size:20px 20px;background-position:0 0,10px 10px;
     }
-    #board.white{background:#fff;}
+    #board.white{background:var(--paper);}
     .canvas-info{
       position:absolute;left:12px;bottom:10px;z-index:5;pointer-events:none;
-      background:rgba(255,255,255,.88);border:1px solid #e5e7eb;border-radius:999px;
-      padding:3px 12px;font-size:12px;color:#6b7280;display:flex;align-items:center;gap:6px;
+      background:var(--info-bg);border:1px solid var(--info-border);border-radius:999px;
+      padding:3px 12px;font-size:12px;color:var(--info-text);display:flex;align-items:center;gap:6px;
+      transition:background-color .25s ease,border-color .25s ease,color .25s ease;
     }
     .canvas-info .ico{color:var(--primary);width:13px;height:13px;margin-right:0;}
 
@@ -346,10 +356,10 @@
   </div>
 
   <div class="form-group">
-    <label class="form-label">画布底色 <span class="label-note">影响导出</span></label>
+    <label class="form-label">画布底色 <span class="label-note">纸面跟随主题 · 影响导出</span></label>
     <div class="btn-row">
-      <button type="button" class="bg-option btn btn-outline" data-bg="white">纯白</button>
-      <button type="button" class="bg-option btn btn-outline" data-bg="checker">透明</button>
+      <button type="button" class="bg-option btn btn-outline" data-bg="white" title="纸面底色：白天纯白、黑夜深色，导出时同步">纸面</button>
+      <button type="button" class="bg-option btn btn-outline" data-bg="checker" title="透明画布：导出为透明背景 PNG">透明</button>
     </div>
   </div>
 
@@ -477,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function setColor(hex, recordRecent) {
+  function setColor(hex, recordRecent, keepTool) {
     state.color = hex.toLowerCase();
     colorPicker.value = state.color;
     hexLabel.textContent = state.color.toUpperCase();
@@ -488,8 +498,25 @@ document.addEventListener('DOMContentLoaded', function () {
       state.recent = [state.color, ...state.recent.filter(c => c !== state.color)].slice(0, 8);
       renderRecent();
     }
-    if (state.tool === 'eraser') setTool('pen');
+    if (!keepTool && state.tool === 'eraser') setTool('pen');
     updateUI();
+  }
+
+  // ====================== 主题联动：画布纸面由 CSS 变量跟随，默认墨色随之切换 ======================
+  // 白天纸面纯白 + 深墨；黑夜纸面深色 + 浅墨，避免默认画笔在深色纸面上不可见
+  const THEME_INK = { light: '#1f2733', dark: '#e7e9f2' };
+  let theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+  function syncThemeInk() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    if (next === theme) return;
+    const prevInk = THEME_INK[theme];
+    theme = next;
+    // 仅当当前颜色还是上一主题的默认墨色时自动切换；用户自选颜色与橡皮擦状态保持不变
+    if (state.color === prevInk) setColor(THEME_INK[next], false, true);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(syncThemeInk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
   // ====================== 工具与尺寸 ======================
@@ -563,14 +590,17 @@ document.addEventListener('DOMContentLoaded', function () {
     wheelIndicator.style.height = size + 'px';
     wheelIndicator.style.left = x + 'px';
     wheelIndicator.style.top = y + 'px';
+    const themeCss = getComputedStyle(document.documentElement);
+    const ring = themeCss.getPropertyValue('--indicator-ring').trim() || 'rgba(255,255,255,.9)';
+    const halo = themeCss.getPropertyValue('--indicator-halo').trim() || 'rgba(31,39,51,.35)';
     if (state.tool === 'eraser') {
-      wheelIndicator.style.border = '1.5px dashed #64748b';
-      wheelIndicator.style.background = 'rgba(255,255,255,0.35)';
-      wheelIndicator.style.boxShadow = '0 0 0 1px rgba(255,255,255,0.8), 0 0 0 2px rgba(100,116,139,0.35)';
+      wheelIndicator.style.border = '1.5px dashed ' + (themeCss.getPropertyValue('--indicator-eraser-border').trim() || '#64748b');
+      wheelIndicator.style.background = themeCss.getPropertyValue('--indicator-eraser-bg').trim() || 'rgba(255,255,255,.35)';
+      wheelIndicator.style.boxShadow = '0 0 0 1px ' + ring + ', 0 0 0 2px ' + halo;
     } else {
       wheelIndicator.style.border = '1.5px solid ' + state.color;
       wheelIndicator.style.background = state.color === '#ffffff' ? 'rgba(255,255,255,0.35)' : state.color + '22';
-      wheelIndicator.style.boxShadow = '0 0 0 1px rgba(255,255,255,0.9), 0 0 0 2px rgba(31,39,51,0.35)';
+      wheelIndicator.style.boxShadow = '0 0 0 1px ' + ring + ', 0 0 0 2px ' + halo;
     }
     wheelIndicator.classList.add('show');
     clearTimeout(indicatorTimer);
@@ -765,7 +795,8 @@ document.addEventListener('DOMContentLoaded', function () {
     out.height = canvas.height;
     const octx = out.getContext('2d');
     if (state.bg === 'white') {
-      octx.fillStyle = '#ffffff';
+      // 导出与当前主题的纸面底色保持一致（白天纯白 / 黑夜深色）
+      octx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ffffff';
       octx.fillRect(0, 0, out.width, out.height);
     }
     octx.drawImage(canvas, 0, 0);
@@ -809,7 +840,7 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', scheduleResize);
   window.addEventListener('load', function () { resizeCanvas(); });
   if (window.ResizeObserver) new ResizeObserver(scheduleResize).observe(document.getElementById('canvasFrame'));
-  setColor('#1f2733', false);
+  setColor(THEME_INK[theme], false);
   renderRecent();
   updateUI();
 });
