@@ -1,6 +1,6 @@
 [package]
 name = "sousou-browser"
-version = "1.0.0"
+version = "0.1.0"
 description = "飕飕浏览器 — 基于系统 WebView2（开源 Chromium 内核）的超轻量无广告浏览器"
 authors = ["Sousou"]
 edition = "2021"

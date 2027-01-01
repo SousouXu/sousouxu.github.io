@@ -13,6 +13,16 @@
 - **PC 端（Windows）**：`pc/` 目录下的 Tauri v2 桌面客户端，**不自带内核**，直接复用系统 Microsoft Edge WebView2（开源 Chromium 内核），安装包体积仅数 MB。内置本导航页与 Angus 工具集作为起始页，支持多标签、地址栏 / 必应搜索、后退前进、会话恢复、窗口尺寸记忆、广告与追踪域名拦截（可一键开关），无弹窗、无推荐流、无统计脚本。
 - **手机端（Android）**：站点本身即完整 PWA（`manifest.webmanifest` + `sw.js` 离线缓存 + 192 / 512 / maskable 图标）。用 Chrome 或任意开源轻量浏览器（如 Via 一类）打开站点，「添加到主屏幕」后即以独立 App 方式启动，并支持断网使用导航页与工具集。Service Worker 采用**网络优先**策略：联网时页面与资源照常走 GitHub Pages（不改变站点原有行为，更新即时生效），仅断网时才回退到本地缓存。
 
+### 下载
+
+前往 **[Releases](https://github.com/SousouXu/sousouxu.github.io/releases)** 获取最新版本：
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows x64 | `SousouBrowser-v0.1.0-win-x64-setup.exe` | 安装版（约 2.6 MB），自动创建开始菜单快捷方式，缺 WebView2 时引导下载 |
+| Windows x64 | `SousouBrowser-v0.1.0-win-x64-portable.zip` | 免安装版，解压后双击 `sousou-browser.exe`（须与同目录 `WebView2Loader.dll` 一起） |
+| Android / 手机 | `SousouBrowser-v0.1.0-pwa.zip` | PWA 站点离线包，含全部静态资源、`manifest` 与 `sw.js`，可自行托管；也可直接在手机浏览器打开在线站点后「添加到主屏幕」 |
+
 ### PC 端开发与构建
 
 需要 Rust 工具链（Windows 下需 MSVC 或 GNU 工具链均可）与 Node.js：
@@ -26,7 +36,7 @@ npm run build      # 生成 release 可执行文件与 NSIS 安装包
 
 > 广告拦截表内嵌在 `pc/src-tauri/assets/blocklist.txt`（约 8.6 万条，来源 [StevenBlack/hosts](https://github.com/StevenBlack/hosts)，MIT）。需要更新时运行 `npm run blocklist` 重新生成。
 >
-> 产物位于 `pc/src-tauri/target/release/`（`sousou-browser.exe` 与 `bundle/nsis/` 下的安装包）。首次运行若系统缺少 WebView2，安装包会自动引导下载。
+> 产物位于 `pc/src-tauri/target/release/`：`sousou-browser.exe`（运行需同目录的 `WebView2Loader.dll`）与 `bundle/nsis/` 下的安装包。首次运行若系统缺少 WebView2，安装包会自动引导下载。
 
 ## 功能
 

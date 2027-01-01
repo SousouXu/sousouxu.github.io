@@ -214,7 +214,7 @@
     } else {
       document.title = '飕飕浏览器';
     }
-    aboutVersion.textContent = 'v' + (next.version || '1.0.0');
+    aboutVersion.textContent = 'v' + (next.version || '0.1.0');
   }
 
   // ---------------------------------------------------------------- 浮层
