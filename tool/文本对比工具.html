@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="文本对比工具：左右并排比较两段文本，自动高亮新增、删除与修改的行并支持行内字符差异，可忽略空白与大小写，内容仅在本地比对。">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
+  <title>文本对比工具 | Angus</title>
+  <!-- 主题同步：独立访问跟随站点主题，嵌入工作台时实时跟随父页面 -->
+  <script src="../js/tool-theme.js?v=20270101c"></script>
+  <link rel="stylesheet" href="../css/office-tool.css?v=20270101a">
+  <script>if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('is-embed');</script>
+  <style>
+    :root{
+      --d-add-bg:#f0fdf4;
+      --d-del-bg:#fef2f2;
+      --d-mod-old-bg:#fff7ed;
+      --d-mod-new-bg:#f0fdf4;
+      --d-gutter:#f8fafc;
+      --d-empty:#fafafa;
+      --d-fold-bg:#f8fafc;
+      --d-inl-add-bg:#bbf7d0;
+      --d-inl-add-text:#14532d;
+      --d-inl-del-bg:#fecaca;
+      --d-inl-del-text:#7f1d1d;
+      --d-stripe:rgba(148,163,184,.12);
+    }
+    html[data-theme="dark"]{
+      --d-add-bg:rgba(16,185,129,.10);
+      --d-del-bg:rgba(239,68,68,.11);
+      --d-mod-old-bg:rgba(245,158,11,.10);
+      --d-mod-new-bg:rgba(16,185,129,.10);
+      --d-gutter:#141722;
+      --d-empty:#11131b;
+      --d-fold-bg:#12151f;
+      --d-inl-add-bg:rgba(74,222,128,.34);
+      --d-inl-add-text:#dcfce7;
+      --d-inl-del-bg:rgba(248,113,113,.36);
+      --d-inl-del-text:#fee2e2;
+      --d-stripe:rgba(255,255,255,.045);
+    }
+
+    .diff-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;}
+    .diff-options{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+    .diff-bar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .diff-editors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;}
+    .diff-editor{min-width:0;overflow:hidden;}
+    .diff-editor .ot-card-head{padding:9px 14px;}
+    .d-tag{width:20px;height:20px;border-radius:6px;display:inline-grid;place-items:center;font-family:var(--ot-mono);font-size:11px;font-weight:700;line-height:1;}
+    .d-tag.a{background:var(--ot-danger-soft);color:var(--ot-danger-text);border:1px solid var(--ot-danger-line);}
+    .d-tag.b{background:var(--ot-success-soft);color:var(--ot-success-text);border:1px solid var(--ot-success-line);}
+    .diff-count{font-size:11.5px;color:var(--ot-text-4);font-variant-numeric:tabular-nums;white-space:nowrap;}
+    .ppt-textarea{display:block;width:100%;height:184px;min-height:120px;resize:vertical;border:0;border-radius:0;background:transparent;color:var(--ot-text);padding:12px 14px;font-family:var(--ot-mono);font-size:12.5px;line-height:1.65;outline:none;}
+    .ppt-textarea::placeholder{color:var(--ot-text-4);}
+    .ppt-textarea:focus{box-shadow:inset 0 0 0 2px var(--ot-primary);}
+
+    .diff-result{margin-bottom:8px;overflow:hidden;}
+    .diff-result-head{padding:11px 14px;}
+    .diff-result-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .diff-same-tip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ot-success-text);}
+    .diff-same-tip svg{width:14px;height:14px;}
+    .diff-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .diff-stats .stat{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:999px;border:1px solid transparent;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+    .stat.add{color:var(--ot-success-text);background:var(--ot-success-soft);border-color:var(--ot-success-line);}
+    .stat.del{color:var(--ot-danger-text);background:var(--ot-danger-soft);border-color:var(--ot-danger-line);}
+    .stat.mod{color:var(--ot-warning-text);background:var(--ot-warning-soft);border-color:var(--ot-warning-line);}
+    .stat.same{color:var(--ot-text-3);background:var(--ot-panel-3);border-color:var(--ot-border);}
+    .diff-empty{padding:42px 20px;text-align:center;font-size:13px;color:var(--ot-text-3);line-height:1.7;}
+
+    .diff-view{font-family:var(--ot-mono);font-size:12.5px;line-height:1.65;}
+    .diff-view.only-diff .d-run:not(.is-open) > .d-row{display:none;}
+    .d-fold{display:none;width:100%;border:0;border-top:1px solid var(--ot-divider);background:var(--d-fold-bg);color:var(--ot-text-3);font-family:var(--ot-font);font-size:12px;text-align:left;padding:6px 14px;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
+    .d-fold:hover{background:var(--ot-panel-3);color:var(--ot-text);}
+    .diff-view.only-diff .d-run > .d-fold{display:block;}
+    .d-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--ot-divider);}
+    .diff-view > .d-row:first-child{border-top:0;}
+    .diff-view > .d-run:first-child > .d-row{border-top:0;}
+    .diff-view > .d-run:first-child > .d-fold{border-top:0;}
+    .d-run > .d-fold + .d-row{border-top:0;}
+    .d-side{display:flex;min-width:0;border-right:1px solid var(--ot-divider);}
+    .d-side:last-child{border-right:0;}
+    .d-no{flex:none;width:44px;padding:5px 8px 5px 4px;text-align:right;font-size:11.5px;line-height:1.65;color:var(--ot-text-4);background:var(--d-gutter);border-right:1px solid var(--ot-divider);user-select:none;font-variant-numeric:tabular-nums;}
+    .d-code{flex:1;min-width:0;padding:5px 10px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--ot-text-2);}
+    .d-side.is-del{background:var(--d-del-bg);}
+    .d-side.is-add{background:var(--d-add-bg);}
+    .d-side.is-mod-old{background:var(--d-mod-old-bg);}
+    .d-side.is-mod-new{background:var(--d-mod-new-bg);}
+    .d-side.is-del .d-code,.d-side.is-add .d-code,.d-side.is-mod-old .d-code,.d-side.is-mod-new .d-code{color:var(--ot-text);}
+    .d-side.is-empty{background-color:var(--d-empty);background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--d-stripe) 6px 7px);}
+    .d-inl-add{background:var(--d-inl-add-bg);color:var(--d-inl-add-text);border-radius:3px;padding:0 1px;}
+    .d-inl-del{background:var(--d-inl-del-bg);color:var(--d-inl-del-text);border-radius:3px;padding:0 1px;}
+    .d-trunc{padding:12px 14px;border-top:1px solid var(--ot-divider);background:var(--d-fold-bg);color:var(--ot-text-3);font-family:var(--ot-font);font-size:12px;text-align:center;}
+
+    @media (max-width:900px){
+      .diff-editors{grid-template-columns:1fr;}
+      .ppt-textarea{height:140px;min-height:100px;}
+    }
+    @media (max-width:640px){
+      .diff-bar{padding:9px 12px;}
+      .diff-options{gap:12px;}
+      .diff-view{font-size:11.5px;}
+      .d-no{width:32px;padding:4px 5px 4px 2px;font-size:10.5px;}
+      .d-code{padding:4px 6px;}
+      .d-fold{padding:6px 10px;font-size:11.5px;}
+    }
+  </style>
+</head>
+<body>
+  <header class="ot-bar">
+    <nav class="ot-nav" aria-label="页面导航">
+      <a class="ot-nav-btn" href="../office.html" title="返回办公工具集" aria-label="返回办公工具集">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      </a>
+      <a class="ot-nav-btn" href="../index.html" title="返回导航页" aria-label="返回导航页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V20a1 1 0 0 1-1 1h-4.2v-6H9.2v6H5a1 1 0 0 1-1-1Z"/></svg>
+      </a>
+    </nav>
+    <div class="ot-brand">
+      <span class="ot-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="7.5" height="15" rx="1.8"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.8"/><path d="M5.6 9.2h2.4M5.6 12.2h2.4M16 12.2h2.4M16 15.2h2.4"/></svg>
+      </span>
+      文本对比工具
+      <span class="ot-sig">| Angus</span>
+    </div>
+    <span class="ot-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15 10.5"/></svg>
+      本地处理 · 不上传
+    </span>
+  </header>
+
+  <main class="ot-main wide">
+    <p class="ot-lead">并排对比两段文本，自动高亮新增、删除与修改的行；内容只在当前浏览器中比对，不会上传。</p>
+
+    <div class="ot-card diff-bar">
+      <div class="diff-options">
+        <label class="ot-check"><input type="checkbox" id="optWs"> 忽略空白差异</label>
+        <label class="ot-check"><input type="checkbox" id="optCase"> 忽略大小写</label>
+        <label class="ot-check"><input type="checkbox" id="optOnly"> 仅显示差异行</label>
+      </div>
+      <div class="diff-bar-actions">
+        <button type="button" class="ot-btn sm" id="sampleBtn">填入示例</button>
+        <button type="button" class="ot-btn sm" id="swapBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h13"/><path d="m13.5 4 3.5 3.5-3.5 3.5"/><path d="M20 16.5H7"/><path d="m10.5 13-3.5 3.5L10.5 20"/></svg>
+          交换左右
+        </button>
+        <button type="button" class="ot-btn ghost sm" id="clearDiffBtn">清空</button>
+      </div>
+    </div>
+
+    <div class="diff-editors">
+      <div class="ot-card diff-editor">
+        <div class="ot-card-head">
+          <h2 class="ot-card-title"><span class="d-tag a" aria-hidden="true">A</span>原文（旧）</h2>
+          <span class="diff-count" id="countA">0 行 · 0 字</span>
+        </div>
+        <textarea id="textA" class="ppt-textarea" placeholder="在这里粘贴原版文本…" spellcheck="false" autocomplete="off" aria-label="原文（旧）"></textarea>
+      </div>
+      <div class="ot-card diff-editor">
+        <div class="ot-card-head">
+          <h2 class="ot-card-title"><span class="d-tag b" aria-hidden="true">B</span>新文（新）</h2>
+          <span class="diff-count" id="countB">0 行 · 0 字</span>
+        </div>
+        <textarea id="textB" class="ppt-textarea" placeholder="在这里粘贴修改后的文本…" spellcheck="false" autocomplete="off" aria-label="新文（新）"></textarea>
+      </div>
+    </div>
+
+    <section class="ot-card diff-result" aria-label="对比结果">
+      <div class="ot-card-head diff-result-head">
+        <h2 class="ot-card-title">对比结果</h2>
+        <div class="diff-result-meta">
+          <span class="diff-same-tip" id="sameTip" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></svg>
+            两段文本完全一致
+          </span>
+          <div class="diff-stats" id="diffStats" hidden>
+            <span class="stat add">新增 <b id="statAdd">0</b></span>
+            <span class="stat del">删除 <b id="statDel">0</b></span>
+            <span class="stat mod">修改 <b id="statMod">0</b></span>
+            <span class="stat same">相同 <b id="statSame">0</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="diff-body" id="diffBody">
+        <div class="diff-empty" id="diffEmpty">在上方粘贴或输入两段文本，这里会自动并排显示差异。</div>
+        <div class="diff-view" id="diffView" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ot-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var MAX_EXACT = 3000;
+    var MAX_INLINE = 1200;
+    var MAX_ROWS = 8000;
+
+    var els = {
+      textA: document.getElementById('textA'),
+      textB: document.getElementById('textB'),
+      optWs: document.getElementById('optWs'),
+      optCase: document.getElementById('optCase'),
+      optOnly: document.getElementById('optOnly'),
+      countA: document.getElementById('countA'),
+      countB: document.getElementById('countB'),
+      sampleBtn: document.getElementById('sampleBtn'),
+      swapBtn: document.getElementById('swapBtn'),
+      clearBtn: document.getElementById('clearDiffBtn'),
+      diffEmpty: document.getElementById('diffEmpty'),
+      diffView: document.getElementById('diffView'),
+      diffStats: document.getElementById('diffStats'),
+      sameTip: document.getElementById('sameTip'),
+      statAdd: document.getElementById('statAdd'),
+      statDel: document.getElementById('statDel'),
+      statMod: document.getElementById('statMod'),
+      statSame: document.getElementById('statSame'),
+      toast: document.getElementById('toast')
+    };
+
+    var EMPTY_TEXT = '在上方粘贴或输入两段文本，这里会自动并排显示差异。';
+    var timer = 0;
+    var toastTimer = 0;
+
+    var SAMPLE_A = [
+      '项目周报 2026-12-28',
+      '',
+      '本周完成',
+      '- 电源IC电压计算工具上线',
+      '- 鼠绘板支持导出 PNG',
+      '- 修复导航页在手机端的下拉菜单错位',
+      '',
+      '下周计划',
+      '- 整理电池续航计算工具文档',
+      '- 评估 NTC 计算器的精度'
+    ].join('\n');
+
+    var SAMPLE_B = [
+      '项目周报 2026-12-28',
+      '',
+      '本周完成',
+      '- 电源IC电压计算工具上线',
+      '- 鼠绘板支持导出 PNG 与透明底图',
+      '- 修复导航页在手机端的下拉菜单错位',
+      '- 新增图片压缩工具',
+      '',
+      '下周计划',
+      '- 整理电池续航计算工具文档',
+      '- 输出下阶段工具规划'
+    ].join('\n');
+
+    function toast(text) {
+      els.toast.textContent = text;
+      els.toast.classList.add('is-show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        els.toast.classList.remove('is-show');
+      }, 1800);
+    }
+
+    /* ---------- 文本切分与归一化 ---------- */
+    function splitLines(text) {
+      if (!text) {
+        return [];
+      }
+      var t = text.replace(/\r\n?/g, '\n');
+      if (t.charAt(t.length - 1) === '\n') {
+        t = t.slice(0, -1);
+      }
+      if (t === '') {
+        return [''];
+      }
+      return t.split('\n');
+    }
+
+    function keyOf(line, opts) {
+      var k = line;
+      if (opts.ignoreWs) {
+        k = k.replace(/\s+/g, ' ').trim();
+      }
+      if (opts.ignoreCase) {
+        k = k.toLowerCase();
+      }
+      return k;
+    }
+
+    /* ---------- Myers 差异算法（按行 / 按字符通用） ---------- */
+    function myersDiff(a, b) {
+      var N = a.length;
+      var M = b.length;
+      if (N === 0 && M === 0) {
+        return [];
+      }
+      var pre = 0;
+      while (pre < N && pre < M && a[pre] === b[pre]) {
+        pre++;
+      }
+      var suf = 0;
+      while (suf < N - pre && suf < M - pre && a[N - 1 - suf] === b[M - 1 - suf]) {
+        suf++;
+      }
+      var ops = [];
+      var i;
+      for (i = 0; i < pre; i++) {
+        ops.push({ t: 'eq', a: i, b: i });
+      }
+      var mid = myersCore(a.slice(pre, N - suf), b.slice(pre, M - suf));
+      for (i = 0; i < mid.length; i++) {
+        var op = mid[i];
+        ops.push({
+          t: op.t,
+          a: op.a == null ? null : op.a + pre,
+          b: op.b == null ? null : op.b + pre
+        });
+      }
+      for (i = 0; i < suf; i++) {
+        ops.push({ t: 'eq', a: N - suf + i, b: M - suf + i });
+      }
+      return ops;
+    }
+
+    function myersCore(a, b) {
+      var N = a.length;
+      var M = b.length;
+      var MAX = N + M;
+      var out = [];
+      var i;
+      if (MAX === 0) {
+        return out;
+      }
+      // 差异过大时降级为整体删除 + 整体新增，避免长时间占用主线程
+      if (MAX > MAX_EXACT) {
+        for (i = 0; i < N; i++) {
+          out.push({ t: 'del', a: i });
+        }
+        for (i = 0; i < M; i++) {
+          out.push({ t: 'add', b: i });
+        }
+        return out;
+      }
+
+      var off = MAX + 1;
+      var v = new Int32Array(2 * MAX + 3);
+      var trace = [];
+      var D = -1;
+      for (var d = 0; d <= MAX && D < 0; d++) {
+        trace.push(v.slice(off - d, off + d + 1));
+        for (var k = -d; k <= d; k += 2) {
+          var x;
+          if (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) {
+            x = v[off + k + 1];
+          } else {
+            x = v[off + k - 1] + 1;
+          }
+          var y = x - k;
+          while (x < N && y < M && a[x] === b[y]) {
+            x++;
+            y++;
+          }
+          v[off + k] = x;
+          if (x >= N && y >= M) {
+            D = d;
+            break;
+          }
+        }
+      }
+      if (D < 0) {
+        return out;
+      }
+
+      var bx = N;
+      var by = M;
+      for (var dd = D; dd > 0; dd--) {
+        var snap = trace[dd];
+        var kk = bx - by;
+        var prevK;
+        if (kk === -dd || (kk !== dd && snap[kk - 1 + dd] < snap[kk + 1 + dd])) {
+          prevK = kk + 1;
+        } else {
+          prevK = kk - 1;
+        }
+        var prevX = snap[prevK + dd];
+        var prevY = prevX - prevK;
+        while (bx > prevX && by > prevY) {
+          bx--;
+          by--;
+          out.push({ t: 'eq', a: bx, b: by });
+        }
+        if (bx === prevX) {
+          out.push({ t: 'add', b: prevY });
+        } else {
+          out.push({ t: 'del', a: prevX });
+        }
+        bx = prevX;
+        by = prevY;
+      }
+      while (bx > 0 && by > 0) {
+        bx--;
+        by--;
+        out.push({ t: 'eq', a: bx, b: by });
+      }
+      out.reverse();
+      return out;
+    }
+
+    /* ---------- 将操作序列组装为并排行 ---------- */
+    function buildRows(ops) {
+      var rows = [];
+      var i = 0;
+      while (i < ops.length) {
+        var op = ops[i];
+        if (op.t === 'eq') {
+          rows.push({ type: 'equal', left: op.a, right: op.b });
+          i++;
+          continue;
+        }
+        var dels = [];
+        var adds = [];
+        while (i < ops.length && ops[i].t !== 'eq') {
+          if (ops[i].t === 'del') {
+            dels.push(ops[i].a);
+          } else {
+            adds.push(ops[i].b);
+          }
+          i++;
+        }
+        var pair = Math.min(dels.length, adds.length);
+        var p;
+        for (p = 0; p < pair; p++) {
+          rows.push({ type: 'mod', left: dels[p], right: adds[p] });
+        }
+        for (p = pair; p < dels.length; p++) {
+          rows.push({ type: 'del', left: dels[p], right: null });
+        }
+        for (p = pair; p < adds.length; p++) {
+          rows.push({ type: 'add', left: null, right: adds[p] });
+        }
+      }
+      return rows;
+    }
+
+    /* ---------- 行内字符级差异 ---------- */
+    function appendInline(container, chars, ops, side) {
+      var segs = [];
+      var i;
+      for (i = 0; i < ops.length; i++) {
+        var op = ops[i];
+        var ch = '';
+        var changed = false;
+        if (side === 'a') {
+          if (op.t === 'eq') {
+            ch = chars[op.a];
+          } else if (op.t === 'del') {
+            ch = chars[op.a];
+            changed = true;
+          } else {
+            continue;
+          }
+        } else {
+          if (op.t === 'eq') {
+            ch = chars[op.b];
+          } else if (op.t === 'add') {
+            ch = chars[op.b];
+            changed = true;
+          } else {
+            continue;
+          }
+        }
+        if (!ch) {
+          continue;
+        }
+        var last = segs[segs.length - 1];
+        if (last && last.changed === changed) {
+          last.text += ch;
+        } else {
+          segs.push({ text: ch, changed: changed });
+        }
+      }
+      for (i = 0; i < segs.length; i++) {
+        if (segs[i].changed) {
+          var span = document.createElement('span');
+          span.className = side === 'a' ? 'd-inl-del' : 'd-inl-add';
+          span.textContent = segs[i].text;
+          container.appendChild(span);
+        } else {
+          container.appendChild(document.createTextNode(segs[i].text));
+        }
+      }
+    }
+
+    function makeSide(lineNo, text, cls, chars, ops, side) {
+      var sideEl = document.createElement('div');
+      sideEl.className = 'd-side' + (cls ? ' ' + cls : '');
+      var no = document.createElement('span');
+      no.className = 'd-no';
+      no.textContent = lineNo == null ? '' : String(lineNo + 1);
+      var code = document.createElement('span');
+      code.className = 'd-code';
+      if (ops && chars) {
+        appendInline(code, chars, ops, side);
+      } else {
+        code.textContent = text == null ? '' : text;
+      }
+      sideEl.appendChild(no);
+      sideEl.appendChild(code);
+      return sideEl;
+    }
+
+    function makeRow(row, linesA, linesB) {
+      var el = document.createElement('div');
+      el.className = 'd-row';
+
+      if (row.type === 'equal') {
+        el.appendChild(makeSide(row.left, linesA[row.left], '', null, null, ''));
+        el.appendChild(makeSide(row.right, linesB[row.right], '', null, null, ''));
+        return el;
+      }
+      if (row.type === 'del') {
+        el.appendChild(makeSide(row.left, linesA[row.left], 'is-del', null, null, ''));
+        el.appendChild(makeSide(null, '', 'is-empty', null, null, ''));
+        return el;
+      }
+      if (row.type === 'add') {
+        el.appendChild(makeSide(null, '', 'is-empty', null, null, ''));
+        el.appendChild(makeSide(row.right, linesB[row.right], 'is-add', null, null, ''));
+        return el;
+      }
+
+      // 修改行：尽量给出字符级高亮
+      var aText = linesA[row.left];
+      var bText = linesB[row.right];
+      var charsA = Array.from(aText);
+      var charsB = Array.from(bText);
+      var inlineOps = null;
+      if (charsA.length + charsB.length <= MAX_INLINE && aText !== bText) {
+        inlineOps = myersDiff(charsA, charsB);
+      }
+      el.appendChild(makeSide(row.left, aText, 'is-mod-old', charsA, inlineOps, 'a'));
+      el.appendChild(makeSide(row.right, bText, 'is-mod-new', charsB, inlineOps, 'b'));
+      return el;
+    }
+
+    function foldLabel(count, from, to, open) {
+      var base = count === 1
+        ? ('第 ' + from + ' 行内容相同')
+        : ('第 ' + from + '–' + to + ' 行相同（共 ' + count + ' 行）');
+      return '⋯ ' + base + ' · 点击' + (open ? '收起' : '展开');
+    }
+
+    /* ---------- 渲染 ---------- */
+    function renderRows(rows, linesA, linesB) {
+      var counts = { equal: 0, add: 0, del: 0, mod: 0 };
+      var i;
+      for (i = 0; i < rows.length; i++) {
+        counts[rows[i].type]++;
+      }
+
+      els.statAdd.textContent = String(counts.add);
+      els.statDel.textContent = String(counts.del);
+      els.statMod.textContent = String(counts.mod);
+      els.statSame.textContent = String(counts.equal);
+      els.diffStats.hidden = false;
+      els.sameTip.hidden = !(rows.length > 0 && counts.add === 0 && counts.del === 0 && counts.mod === 0);
+
+      els.diffEmpty.hidden = true;
+      els.diffView.hidden = false;
+      els.diffView.textContent = '';
+
+      var frag = document.createDocumentFragment();
+      var limit = Math.min(rows.length, MAX_ROWS);
+      var idx = 0;
+      while (idx < limit) {
+        var row = rows[idx];
+        if (row.type !== 'equal') {
+          frag.appendChild(makeRow(row, linesA, linesB));
+          idx++;
+          continue;
+        }
+        var start = idx;
+        while (idx < limit && rows[idx].type === 'equal') {
+          idx++;
+        }
+        var count = idx - start;
+        var from = rows[start].left + 1;
+        var to = rows[idx - 1].left + 1;
+
+        var run = document.createElement('div');
+        run.className = 'd-run';
+        var fold = document.createElement('button');
+        fold.type = 'button';
+        fold.className = 'd-fold';
+        fold.setAttribute('aria-expanded', 'false');
+        fold.textContent = foldLabel(count, from, to, false);
+        (function (runEl, foldEl, c, f, t) {
+          foldEl.addEventListener('click', function () {
+            var open = runEl.classList.toggle('is-open');
+            foldEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+            foldEl.textContent = foldLabel(c, f, t, open);
+          });
+        })(run, fold, count, from, to);
+        run.appendChild(fold);
+        for (var r = start; r < idx; r++) {
+          run.appendChild(makeRow(rows[r], linesA, linesB));
+        }
+        frag.appendChild(run);
+      }
+
+      if (rows.length > limit) {
+        var trunc = document.createElement('div');
+        trunc.className = 'd-trunc';
+        trunc.textContent = '差异内容较多，仅显示前 ' + limit + ' 行（共 ' + rows.length + ' 行）';
+        frag.appendChild(trunc);
+      }
+
+      els.diffView.appendChild(frag);
+      els.diffView.classList.toggle('only-diff', els.optOnly.checked);
+    }
+
+    function showEmpty(message) {
+      els.diffEmpty.hidden = false;
+      els.diffEmpty.textContent = message || EMPTY_TEXT;
+      els.diffView.hidden = true;
+      els.diffView.textContent = '';
+      els.diffStats.hidden = true;
+      els.sameTip.hidden = true;
+    }
+
+    function updateCounts() {
+      els.countA.textContent = splitLines(els.textA.value).length + ' 行 · ' + els.textA.value.length + ' 字';
+      els.countB.textContent = splitLines(els.textB.value).length + ' 行 · ' + els.textB.value.length + ' 字';
+    }
+
+    function compare() {
+      var rawA = els.textA.value;
+      var rawB = els.textB.value;
+      if (!rawA.trim() && !rawB.trim()) {
+        showEmpty(EMPTY_TEXT);
+        return;
+      }
+      var linesA = splitLines(rawA);
+      var linesB = splitLines(rawB);
+      var opts = {
+        ignoreWs: els.optWs.checked,
+        ignoreCase: els.optCase.checked
+      };
+      var keysA = linesA.map(function (line) { return keyOf(line, opts); });
+      var keysB = linesB.map(function (line) { return keyOf(line, opts); });
+      var ops = myersDiff(keysA, keysB);
+      var rows = buildRows(ops);
+      renderRows(rows, linesA, linesB);
+    }
+
+    function scheduleCompare() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(compare, 240);
+    }
+
+    /* ---------- 交互 ---------- */
+    function onInput() {
+      updateCounts();
+      scheduleCompare();
+    }
+
+    els.textA.addEventListener('input', onInput);
+    els.textB.addEventListener('input', onInput);
+
+    els.optWs.addEventListener('change', compare);
+    els.optCase.addEventListener('change', compare);
+    els.optOnly.addEventListener('change', function () {
+      els.diffView.classList.toggle('only-diff', els.optOnly.checked);
+    });
+
+    els.sampleBtn.addEventListener('click', function () {
+      els.textA.value = SAMPLE_A;
+      els.textB.value = SAMPLE_B;
+      updateCounts();
+      compare();
+      toast('已填入示例文本');
+    });
+
+    els.swapBtn.addEventListener('click', function () {
+      var tmp = els.textA.value;
+      els.textA.value = els.textB.value;
+      els.textB.value = tmp;
+      updateCounts();
+      compare();
+    });
+
+    els.clearBtn.addEventListener('click', function () {
+      els.textA.value = '';
+      els.textB.value = '';
+      updateCounts();
+      showEmpty(EMPTY_TEXT);
+      els.textA.focus();
+    });
+
+    /* ---------- 启动 ---------- */
+    updateCounts();
+    showEmpty(EMPTY_TEXT);
+  })();
+  </script>
+</body>
+</html>

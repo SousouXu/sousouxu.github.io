@@ -23,7 +23,10 @@
         chip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
         thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path d="M12 10v6"/></svg>',
         battery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><path d="M5.5 10.5v3M9 10.5v3M12.5 10.5v3"/></svg>',
-        flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.2 4.5 4.9 4.5 9.2a4.5 4.5 0 0 1-9 0C7.5 9.4 9 8 9.9 6.1c.8 1 1.4 1.8 2.1 2.3.3-1.5.2-3.5 0-5.4Z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.5-2.6-3-4.5-1.5 1.9-3 2.9-3 4.5a3 3 0 0 0 3 3Z"/></svg>'
+        flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.2 4.5 4.9 4.5 9.2a4.5 4.5 0 0 1-9 0C7.5 9.4 9 8 9.9 6.1c.8 1 1.4 1.8 2.1 2.3.3-1.5.2-3.5 0-5.4Z"/><path d="M12 21a3 3 0 0 0 3-3c0-1.6-1.5-2.6-3-4.5-1.5 1.9-3 2.9-3 4.5a3 3 0 0 0 3 3Z"/></svg>',
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.6v2.4"/></svg>',
+        image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4.5 17 4.3-4.1a1.5 1.5 0 0 1 2 0l3.1 2.9 1.8-1.7a1.5 1.5 0 0 1 2 0l2.8 2.7"/></svg>',
+        diff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="7.5" height="15" rx="1.8"/><rect x="13.5" y="4.5" width="7.5" height="15" rx="1.8"/><path d="M5.6 9.2h2.4M5.6 12.2h2.4M16 12.2h2.4M16 15.2h2.4"/></svg>'
     };
 
     /* ---------- 工具集注册表：新增工具 / 调整顺序只改这里 ---------- */
@@ -82,6 +85,33 @@
                     icon: 'paint',
                     file: 'tool/鼠绘板.html',
                     keywords: '鼠绘 画板 画笔 橡皮擦 涂鸦 绘图 手绘 画画 png 触屏'
+                },
+                {
+                    id: 'cipher',
+                    name: '文字加密工具',
+                    desc: '用密码加密 / 解密文字，本地完成不上传。',
+                    tag: '安全',
+                    icon: 'lock',
+                    file: 'tool/文字加密工具.html',
+                    keywords: '加密 解密 密码 文字 文本 aes 隐私 安全 锁 cipher encrypt decrypt'
+                },
+                {
+                    id: 'image',
+                    name: '图片压缩 / 格式转换',
+                    desc: '批量压缩、缩放图片，支持 JPG / PNG / WebP 互转。',
+                    tag: '图片',
+                    icon: 'image',
+                    file: 'tool/图片压缩转换工具.html',
+                    keywords: '图片 压缩 格式 转换 缩放 尺寸 jpg jpeg png webp 批量 大小 体积'
+                },
+                {
+                    id: 'diff',
+                    name: '文本对比工具',
+                    desc: '并排对比两段文本，高亮新增、删除与修改。',
+                    tag: '文本',
+                    icon: 'diff',
+                    file: 'tool/文本对比工具.html',
+                    keywords: '文本 对比 比较 diff 差异 代码 合同 修改 新增 删除 行内'
                 }
             ]
         }

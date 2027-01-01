@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="文字加密工具：在浏览器本地用密码对文本进行 AES-256-GCM 加密与解密，文字和密码不会上传，适合保护笔记、账号提示与私密文字。">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
+  <title>文字加密工具 | Angus</title>
+  <!-- 主题同步：独立访问跟随站点主题，嵌入工作台时实时跟随父页面 -->
+  <script src="../js/tool-theme.js?v=20270101c"></script>
+  <link rel="stylesheet" href="../css/office-tool.css?v=20270101a">
+  <script>if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('is-embed');</script>
+  <style>
+    .cipher-card{overflow:hidden;}
+    .cipher-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--ot-divider);}
+    .cipher-meta{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ot-text-4);letter-spacing:.01em;}
+    .cipher-meta::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ot-success);box-shadow:0 0 0 3px var(--ot-success-soft);}
+    .cipher-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+    .cipher-col{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;}
+    .cipher-col + .cipher-col{border-left:1px solid var(--ot-divider);}
+    .cipher-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .cipher-col-head .ot-label{font-size:13px;color:var(--ot-text);}
+    .cipher-count{font-size:11.5px;color:var(--ot-text-4);font-variant-numeric:tabular-nums;white-space:nowrap;}
+    .cipher-textarea{height:200px;min-height:150px;resize:vertical;font-size:13.5px;line-height:1.7;}
+    .cipher-textarea[readonly]{background:var(--ot-panel-2);}
+    .cipher-textarea.mono{font-family:var(--ot-mono);font-size:12.5px;line-height:1.65;word-break:break-all;}
+    .pw-wrap{position:relative;}
+    .pw-wrap .ot-input{padding-right:46px;}
+    .pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--ot-text-3);display:grid;place-items:center;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
+    .pw-toggle:hover{background:var(--ot-panel-3);color:var(--ot-text);}
+    .pw-toggle svg{width:17px;height:17px;}
+    .pw-toggle .eye-closed{display:none;}
+    .pw-toggle.is-on .eye-open{display:none;}
+    .pw-toggle.is-on .eye-closed{display:block;}
+    .cipher-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;}
+    .cipher-actions .ot-btn.primary{min-width:132px;}
+    .cipher-out-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .cipher-tip{margin:0;font-size:12px;line-height:1.6;color:var(--ot-text-4);}
+    .cipher-status{margin:0;padding:11px 16px;border-top:1px solid var(--ot-divider);font-size:12.5px;line-height:1.6;color:var(--ot-text-3);background:var(--ot-panel-2);}
+    .cipher-status.is-ok{color:var(--ot-success-text);background:var(--ot-success-soft);border-top-color:var(--ot-success-line);}
+    .cipher-status.is-error{color:var(--ot-danger-text);background:var(--ot-danger-soft);border-top-color:var(--ot-danger-line);}
+    .cipher-status.is-warn{color:var(--ot-warning-text);background:var(--ot-warning-soft);border-top-color:var(--ot-warning-line);}
+    .cipher-status.is-info{color:var(--ot-primary-text);background:var(--ot-primary-soft);border-top-color:var(--ot-primary-line);}
+    .cipher-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;}
+    .cipher-note{display:flex;gap:10px;padding:13px 14px;border:1px solid var(--ot-border);border-radius:12px;background:var(--ot-panel);transition:background-color .3s ease,border-color .3s ease;}
+    .cipher-note svg{width:18px;height:18px;flex:none;color:var(--ot-primary);margin-top:2px;}
+    .cipher-note strong{display:block;margin-bottom:2px;font-size:12.5px;font-weight:600;color:var(--ot-text);}
+    .cipher-note span{display:block;font-size:12px;line-height:1.6;color:var(--ot-text-3);}
+    @media (max-width:820px){
+      .cipher-grid{grid-template-columns:1fr;}
+      .cipher-col + .cipher-col{border-left:0;border-top:1px solid var(--ot-divider);}
+      .cipher-textarea{height:160px;min-height:130px;}
+    }
+    @media (max-width:760px){
+      .cipher-notes{grid-template-columns:1fr;}
+    }
+    @media (max-width:420px){
+      .cipher-actions .ot-btn.primary{flex:1;}
+    }
+  </style>
+</head>
+<body>
+  <header class="ot-bar">
+    <nav class="ot-nav" aria-label="页面导航">
+      <a class="ot-nav-btn" href="../office.html" title="返回办公工具集" aria-label="返回办公工具集">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      </a>
+      <a class="ot-nav-btn" href="../index.html" title="返回导航页" aria-label="返回导航页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V20a1 1 0 0 1-1 1h-4.2v-6H9.2v6H5a1 1 0 0 1-1-1Z"/></svg>
+      </a>
+    </nav>
+    <div class="ot-brand">
+      <span class="ot-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+      </span>
+      文字加密工具
+      <span class="ot-sig">| Angus</span>
+    </div>
+    <span class="ot-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15 10.5"/></svg>
+      本地处理 · 不上传
+    </span>
+  </header>
+
+  <main class="ot-main">
+    <p class="ot-lead">用密码对文字进行加密或解密，所有计算都在你的浏览器本地完成，文字与密码不会发送到任何服务器。</p>
+
+    <section class="ot-card cipher-card" aria-label="文字加密工具">
+      <div class="cipher-top">
+        <div class="ot-seg" role="tablist" aria-label="操作模式">
+          <button type="button" class="is-active" id="modeEncrypt" data-mode="encrypt" role="tab" aria-selected="true">加密文字</button>
+          <button type="button" id="modeDecrypt" data-mode="decrypt" role="tab" aria-selected="false">解密文字</button>
+        </div>
+        <span class="cipher-meta">AES-256-GCM · PBKDF2 · 仅在本地运行</span>
+      </div>
+
+      <div class="cipher-grid">
+        <div class="cipher-col">
+          <div class="cipher-col-head">
+            <label class="ot-label" for="inputText" id="inputLabel">待加密文字</label>
+            <span class="cipher-count" id="inputCount">0 字</span>
+          </div>
+          <textarea id="inputText" class="ot-textarea cipher-textarea" placeholder="在这里输入或粘贴要加密的文字…" spellcheck="false" autocomplete="off"></textarea>
+
+          <div class="ot-field">
+            <label class="ot-label" for="password">
+              <span>密码</span>
+              <span class="ot-sub" id="pwHint">建议 8 位以上，包含字母与数字</span>
+            </label>
+            <div class="pw-wrap">
+              <input type="password" id="password" class="ot-input" placeholder="输入加密密码" autocomplete="new-password" spellcheck="false">
+              <button type="button" class="pw-toggle" id="pwToggle" aria-label="显示密码" title="显示密码">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.8A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.1 3.9"/><path d="M6.3 7.7A17.3 17.3 0 0 0 2.5 12S6 18.5 12 18.5c1 0 1.9-.2 2.8-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <p class="cipher-tip">密码不会被保存；忘记密码将无法恢复内容。</p>
+          </div>
+
+          <div class="cipher-actions">
+            <button type="button" class="ot-btn primary" id="runBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>
+              <span id="runLabel">加密文字</span>
+            </button>
+            <button type="button" class="ot-btn ghost" id="clearBtn">清空</button>
+          </div>
+        </div>
+
+        <div class="cipher-col">
+          <div class="cipher-col-head">
+            <label class="ot-label" for="outputText" id="outputLabel">加密结果</label>
+            <span class="cipher-count" id="outputCount">0 字</span>
+          </div>
+          <textarea id="outputText" class="ot-textarea cipher-textarea mono" placeholder="点击「加密文字」后，结果会显示在这里…" readonly spellcheck="false" aria-live="polite"></textarea>
+          <div class="cipher-out-actions">
+            <button type="button" class="ot-btn soft" id="copyBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6.2A1.2 1.2 0 0 1 6.2 5H15"/></svg>
+              复制结果
+            </button>
+            <span class="cipher-tip" id="outputTip">密文以 <code>ANGUS1:</code> 开头</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="cipher-status" id="status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <div class="cipher-notes">
+      <div class="cipher-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Z"/></svg>
+        <div><strong>只在本地处理</strong><span>加解密全部在你当前的浏览器内完成，文字、密码不会上传或写入任何存储。</span></div>
+      </div>
+      <div class="cipher-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>
+        <div><strong>加密方式</strong><span>AES-256-GCM 加密，PBKDF2（SHA-256，15 万次迭代）派生密钥，每次加密使用随机盐与 IV。</span></div>
+      </div>
+      <div class="cipher-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        <div><strong>密码请另行告知</strong><span>密文和密码建议通过不同渠道发送；本工具不保存密码，遗失后无法找回原文。</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="ot-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var PREFIX = 'ANGUS1:';
+    var ITERATIONS = 150000;
+    var SALT_LEN = 16;
+    var IV_LEN = 12;
+    var TAG_LEN = 16;
+    var encoder = new TextEncoder();
+    var decoder = new TextDecoder();
+
+    var els = {
+      modeBtns: Array.prototype.slice.call(document.querySelectorAll('.cipher-top [data-mode]')),
+      input: document.getElementById('inputText'),
+      output: document.getElementById('outputText'),
+      password: document.getElementById('password'),
+      pwToggle: document.getElementById('pwToggle'),
+      pwHint: document.getElementById('pwHint'),
+      inputLabel: document.getElementById('inputLabel'),
+      outputLabel: document.getElementById('outputLabel'),
+      inputCount: document.getElementById('inputCount'),
+      outputCount: document.getElementById('outputCount'),
+      outputTip: document.getElementById('outputTip'),
+      runBtn: document.getElementById('runBtn'),
+      runLabel: document.getElementById('runLabel'),
+      clearBtn: document.getElementById('clearBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      status: document.getElementById('status'),
+      toast: document.getElementById('toast')
+    };
+
+    var mode = 'encrypt';
+    var busy = false;
+    var toastTimer = 0;
+
+    function toast(text) {
+      els.toast.textContent = text;
+      els.toast.classList.add('is-show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        els.toast.classList.remove('is-show');
+      }, 2000);
+    }
+
+    function setStatus(type, text) {
+      if (!text) {
+        els.status.hidden = true;
+        els.status.textContent = '';
+        els.status.className = 'cipher-status';
+        return;
+      }
+      els.status.hidden = false;
+      els.status.className = 'cipher-status is-' + type;
+      els.status.textContent = text;
+    }
+
+    function updateCounts() {
+      els.inputCount.textContent = els.input.value.length + ' 字';
+      els.outputCount.textContent = els.output.value.length + ' 字';
+    }
+
+    function setBusy(next) {
+      busy = next;
+      els.runBtn.disabled = next;
+      els.runBtn.setAttribute('aria-busy', next ? 'true' : 'false');
+      if (next) {
+        els.runLabel.textContent = mode === 'encrypt' ? '加密中…' : '解密中…';
+      } else {
+        els.runLabel.textContent = mode === 'encrypt' ? '加密文字' : '解密文字';
+      }
+    }
+
+    function bytesToB64(bytes) {
+      var bin = '';
+      var chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function b64ToBytes(text) {
+      var bin = atob(text);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return out;
+    }
+
+    function hasCrypto() {
+      return !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
+    }
+
+    function deriveKey(password, salt, usage) {
+      return window.crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      ).then(function (baseKey) {
+        return window.crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          [usage]
+        );
+      });
+    }
+
+    function encryptText(plain, password) {
+      var salt = window.crypto.getRandomValues(new Uint8Array(SALT_LEN));
+      var iv = window.crypto.getRandomValues(new Uint8Array(IV_LEN));
+      return deriveKey(password, salt, 'encrypt').then(function (key) {
+        return window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, encoder.encode(plain));
+      }).then(function (buffer) {
+        var cipher = new Uint8Array(buffer);
+        var out = new Uint8Array(SALT_LEN + IV_LEN + cipher.length);
+        out.set(salt, 0);
+        out.set(iv, SALT_LEN);
+        out.set(cipher, SALT_LEN + IV_LEN);
+        return PREFIX + bytesToB64(out);
+      });
+    }
+
+    function decryptText(cipherText, password) {
+      var raw = cipherText.trim();
+      if (raw.slice(0, PREFIX.length) !== PREFIX) {
+        return Promise.reject({ code: 'FORMAT' });
+      }
+      var body = raw.slice(PREFIX.length).replace(/\s+/g, '');
+      if (!body) {
+        return Promise.reject({ code: 'FORMAT' });
+      }
+      var bytes;
+      try {
+        bytes = b64ToBytes(body);
+      } catch (e) {
+        return Promise.reject({ code: 'FORMAT' });
+      }
+      if (bytes.length < SALT_LEN + IV_LEN + TAG_LEN) {
+        return Promise.reject({ code: 'FORMAT' });
+      }
+      var salt = bytes.slice(0, SALT_LEN);
+      var iv = bytes.slice(SALT_LEN, SALT_LEN + IV_LEN);
+      var data = bytes.slice(SALT_LEN + IV_LEN);
+      return deriveKey(password, salt, 'decrypt').then(function (key) {
+        return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+      }).then(function (buffer) {
+        return decoder.decode(buffer);
+      }, function () {
+        throw { code: 'DECRYPT' };
+      });
+    }
+
+    function resetOutput() {
+      els.output.value = '';
+      els.copyBtn.disabled = true;
+      updateCounts();
+    }
+
+    function run() {
+      if (busy) {
+        return;
+      }
+      var text = els.input.value;
+      var password = els.password.value;
+      if (!text.trim()) {
+        setStatus('error', mode === 'encrypt' ? '请输入要加密的文字。' : '请粘贴需要解密的密文。');
+        els.input.focus();
+        return;
+      }
+      if (!password) {
+        setStatus('error', mode === 'encrypt' ? '请输入加密密码。' : '请输入解密密码。');
+        els.password.focus();
+        return;
+      }
+      if (!hasCrypto()) {
+        setStatus('error', '当前浏览器环境不支持本地加密，请通过 https 或 localhost 访问本页。');
+        return;
+      }
+
+      resetOutput();
+      setBusy(true);
+      setStatus('info', mode === 'encrypt' ? '正在加密，请稍候…' : '正在解密，请稍候…');
+
+      var task = mode === 'encrypt' ? encryptText(text, password) : decryptText(text, password);
+      task.then(function (result) {
+        els.output.value = result;
+        els.copyBtn.disabled = false;
+        updateCounts();
+        if (mode === 'encrypt') {
+          if (password.length < 8) {
+            setStatus('warn', '已加密。当前密码少于 8 位，建议使用更长的密码并妥善保存；忘记密码将无法恢复。');
+          } else {
+            setStatus('ok', '加密完成。复制以 ANGUS1: 开头的密文发给对方，密码请通过其他渠道告知。');
+          }
+        } else {
+          setStatus('ok', '解密完成。');
+        }
+      }).catch(function (err) {
+        var code = err && err.code;
+        if (code === 'FORMAT') {
+          setStatus('error', '密文格式不正确：请确认内容以 ANGUS1: 开头、复制完整且未被改动。');
+        } else if (code === 'DECRYPT') {
+          setStatus('error', '解密失败：密码不正确，或密文不完整 / 已被修改。');
+        } else {
+          setStatus('error', '处理失败：' + ((err && err.message) || '未知错误'));
+        }
+      }).then(function () {
+        setBusy(false);
+      });
+    }
+
+    function setMode(next) {
+      if (mode === next) {
+        return;
+      }
+      mode = next;
+      els.modeBtns.forEach(function (btn) {
+        var on = btn.getAttribute('data-mode') === mode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+
+      var moved = false;
+      if (mode === 'decrypt' && els.output.value.trim().indexOf(PREFIX) === 0) {
+        els.input.value = els.output.value.trim();
+        resetOutput();
+        moved = true;
+      }
+
+      els.inputLabel.textContent = mode === 'encrypt' ? '待加密文字' : '密文（以 ANGUS1: 开头）';
+      els.outputLabel.textContent = mode === 'encrypt' ? '加密结果' : '解密结果';
+      els.input.placeholder = mode === 'encrypt'
+        ? '在这里输入或粘贴要加密的文字…'
+        : '粘贴以 ANGUS1: 开头的密文，可包含换行…';
+      els.output.placeholder = mode === 'encrypt'
+        ? '点击「加密文字」后，结果会显示在这里…'
+        : '点击「解密文字」后，原文会显示在这里…';
+      els.outputTip.innerHTML = mode === 'encrypt'
+        ? '密文以 <code>ANGUS1:</code> 开头'
+        : '解密结果仅显示在本地，不会保存';
+      els.pwHint.textContent = mode === 'encrypt' ? '建议 8 位以上，包含字母与数字' : '输入加密时使用的密码';
+      els.password.placeholder = mode === 'encrypt' ? '输入加密密码' : '输入解密密码';
+      els.runLabel.textContent = mode === 'encrypt' ? '加密文字' : '解密文字';
+
+      updateCounts();
+      if (moved) {
+        setStatus('info', '已把刚才的加密结果填入输入框，输入密码后点击「解密文字」即可。');
+        els.password.focus();
+      } else {
+        if (!busy) {
+          setStatus('', '');
+        }
+        els.input.focus();
+      }
+    }
+
+    function clearAll() {
+      els.input.value = '';
+      els.password.value = '';
+      els.password.type = 'password';
+      els.pwToggle.classList.remove('is-on');
+      els.pwToggle.setAttribute('aria-label', '显示密码');
+      els.pwToggle.title = '显示密码';
+      resetOutput();
+      setStatus('', '');
+      els.input.focus();
+    }
+
+    function fallbackCopy(text) {
+      var helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.top = '-1000px';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.focus();
+      helper.select();
+      helper.setSelectionRange(0, text.length);
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      helper.remove();
+      return ok;
+    }
+
+    function copyOutput() {
+      var text = els.output.value;
+      if (!text) {
+        return;
+      }
+      var done = function (ok) {
+        toast(ok ? '已复制到剪贴板' : '复制失败，请手动全选复制');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          done(true);
+        }, function () {
+          done(fallbackCopy(text));
+        });
+      } else {
+        done(fallbackCopy(text));
+      }
+    }
+
+    /* ---------- 事件绑定 ---------- */
+    els.modeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setMode(btn.getAttribute('data-mode'));
+      });
+    });
+
+    els.runBtn.addEventListener('click', run);
+    els.clearBtn.addEventListener('click', clearAll);
+    els.copyBtn.addEventListener('click', copyOutput);
+
+    els.input.addEventListener('input', function () {
+      updateCounts();
+      if (!els.status.hidden && els.status.classList.contains('is-error')) {
+        setStatus('', '');
+      }
+    });
+
+    els.password.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        run();
+      }
+    });
+
+    els.input.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        run();
+      }
+    });
+
+    els.pwToggle.addEventListener('click', function () {
+      var showing = els.password.type === 'text';
+      els.password.type = showing ? 'password' : 'text';
+      els.pwToggle.classList.toggle('is-on', !showing);
+      var label = showing ? '显示密码' : '隐藏密码';
+      els.pwToggle.setAttribute('aria-label', label);
+      els.pwToggle.title = label;
+      els.password.focus();
+    });
+
+    /* ---------- 启动 ---------- */
+    updateCounts();
+  })();
+  </script>
+</body>
+</html>
