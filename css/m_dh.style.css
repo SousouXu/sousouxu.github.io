@@ -71,6 +71,7 @@
         drop-shadow(0 0 16px rgba(252, 37, 37, 0.3));
     --logo-blend: screen;
     --sword-filter: drop-shadow(0 0 6px rgba(252, 37, 37, 0.5));
+    --logo-ink: #f4f4f8;
 
     --selection-bg: rgba(252, 37, 37, 0.35);
     --radius: 10px;
@@ -156,6 +157,7 @@
     --logo-hover-filter: none;
     --logo-blend: multiply;
     --sword-filter: drop-shadow(0 2px 4px rgba(180, 30, 40, 0.22)) saturate(1.1);
+    --logo-ink: #1b1b24;
 
     --selection-bg: rgba(224, 35, 47, 0.20);
 
@@ -252,13 +254,23 @@ body {
     justify-self: start;
 }
 
-.site-menu .brand img.logo {
+/* 左上角「风剑」徽标：内联 SVG，笔画颜色随站点主题切换 */
+.site-menu .brand .logo {
     margin-right: 0;
     flex: 0 0 auto;
-    width: auto;
+    width: clamp(2.3em, 4.6vh, 3.2em);
     height: clamp(2.3em, 4.6vh, 3.2em);
+    color: var(--logo-ink);
+    fill: currentColor;
     filter: var(--sword-filter);
-    transition: filter 0.3s ease;
+    transition: filter 0.3s ease, color 0.3s ease;
+}
+
+.site-menu .brand .logo .ink {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* 霓虹文字：统一原有 .light 样式，颜色随主题切换 */
@@ -1049,10 +1061,10 @@ body {
         display: contents;
     }
 
-    .site-menu .brand img.logo {
+    .site-menu .brand .logo {
         grid-area: logo;
         height: 2em;
-        width: auto;
+        width: 2em;
         margin: 0;
     }
 

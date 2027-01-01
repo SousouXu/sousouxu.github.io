@@ -1,20 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="飕飕丨个人导航">
-  <title>飕飕丨个人导航</title>
-  <defs>
-    <linearGradient id="ss-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff5a60"/>
-      <stop offset="0.52" stop-color="#e0232f"/>
-      <stop offset="1" stop-color="#a5131d"/>
-    </linearGradient>
-  </defs>
-  <!-- 圆角方底：站内玻璃卡片的圆角 + 主题红渐变 -->
-  <rect x="1.5" y="1.5" width="61" height="61" rx="17" fill="url(#ss-bg)"/>
-  <rect x="3.2" y="3.2" width="57.6" height="57.6" rx="15.4" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2"/>
-  <!-- 两道旋风弧：延续原徽标的旋转基因，也呼应「飕飕」的风声 -->
-  <path d="M15 39a18 18 0 0 1 5-20" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="3.8" stroke-linecap="round"/>
-  <path d="M49 25a18 18 0 0 1-5 20" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="3.8" stroke-linecap="round"/>
-  <!-- 中心导航指针：指向右上方 -->
-  <path d="M46.5 17.5 27 37l1.5-11.6L40 23z" fill="#fff"/>
-  <!-- 起点 -->
-  <circle cx="19" cy="46" r="2.8" fill="#fff" fill-opacity=".9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="飕飕丨个人导航 · 执剑话江湖">
+<title>飕飕丨个人导航 · 执剑话江湖</title>
+<style>.ink{fill:none;stroke:#1b1b24;stroke-linecap:round;stroke-linejoin:round}.solid{fill:#1b1b24}@media(prefers-color-scheme:dark){.ink{stroke:#f4f4f8}.solid{fill:#f4f4f8}}</style>
+<path class="solid" style="opacity:.4" d="M12 30a20 20 0 0 1 17-16l1.5 3.6a17 17 0 0 0-14 13.6z"/>
+<path class="ink" style="stroke-width:2.8;opacity:.32" d="M51 34a20 20 0 0 1-11 14"/>
+<path class="solid" d="M54 9C46 19 35 30 22 43l-4.4-4.4C29 27 41 17 54 9z"/>
+<path class="ink" style="stroke-width:2.8" d="M14 37Q18 42 23 44"/>
+<path class="ink" style="stroke-width:2.6" d="M18 42 12 48"/>
+<path class="ink" style="stroke-width:2.2;opacity:.8" d="M12 48Q7 53 9 58"/>
+<path class="ink" style="stroke-width:1.8;opacity:.38" d="M12 48Q5 51 5 55"/>
 </svg>
