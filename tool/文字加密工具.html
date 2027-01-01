@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="文字加密工具：在浏览器本地用密码对文本进行 AES-256-GCM 加密与解密，文字和密码不会上传，适合保护笔记、账号提示与私密文字。">
+  <meta name="description" content="文字加密工具：在浏览器本地用密码对文字加密与解密，密文为中文生僻字乱码、开头可自定义；输入文字与密码即可使用，文字和密码不会上传。">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
   <title>文字加密工具 | Angus</title>
@@ -14,6 +14,13 @@
   <style>
     .cipher-card{overflow:hidden;}
     .cipher-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--ot-divider);}
+    .cipher-top-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    .cipher-prefix{display:inline-flex;align-items:center;gap:7px;}
+    .cipher-prefix-label{font-size:12px;color:var(--ot-text-3);white-space:nowrap;}
+    .cipher-prefix .ot-input{width:126px;height:32px;padding:0 10px;font-family:var(--ot-mono);font-size:12.5px;}
+    .cipher-prefix-rand{width:32px;height:32px;flex:none;display:grid;place-items:center;border:1px solid var(--ot-border-strong);border-radius:9px;background:var(--ot-panel-2);color:var(--ot-text-3);cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease;}
+    .cipher-prefix-rand:hover{background:var(--ot-hover);color:var(--ot-primary-text);border-color:var(--ot-primary-line);}
+    .cipher-prefix-rand svg{width:16px;height:16px;}
     .cipher-meta{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ot-text-4);letter-spacing:.01em;}
     .cipher-meta::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ot-success);box-shadow:0 0 0 3px var(--ot-success-soft);}
     .cipher-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
@@ -25,6 +32,7 @@
     .cipher-textarea{height:200px;min-height:150px;resize:vertical;font-size:13.5px;line-height:1.7;}
     .cipher-textarea[readonly]{background:var(--ot-panel-2);}
     .cipher-textarea.mono{font-family:var(--ot-mono);font-size:12.5px;line-height:1.65;word-break:break-all;}
+    .cipher-textarea.han{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","SimSun",var(--ot-mono),monospace;font-size:14px;line-height:1.85;letter-spacing:.03em;word-break:break-all;}
     .pw-wrap{position:relative;}
     .pw-wrap .ot-input{padding-right:46px;}
     .pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--ot-text-3);display:grid;place-items:center;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
@@ -51,12 +59,16 @@
       .cipher-grid{grid-template-columns:1fr;}
       .cipher-col + .cipher-col{border-left:0;border-top:1px solid var(--ot-divider);}
       .cipher-textarea{height:160px;min-height:130px;}
+      .cipher-top-right{gap:10px;}
+      .cipher-prefix .ot-input{width:104px;}
     }
     @media (max-width:760px){
       .cipher-notes{grid-template-columns:1fr;}
     }
     @media (max-width:420px){
       .cipher-actions .ot-btn.primary{flex:1;}
+      .cipher-meta{display:none;}
+      .cipher-prefix .ot-input{width:96px;}
     }
   </style>
 </head>
@@ -92,7 +104,16 @@
           <button type="button" class="is-active" id="modeEncrypt" data-mode="encrypt" role="tab" aria-selected="true">加密文字</button>
           <button type="button" id="modeDecrypt" data-mode="decrypt" role="tab" aria-selected="false">解密文字</button>
         </div>
-        <span class="cipher-meta">AES-256-GCM · PBKDF2 · 仅在本地运行</span>
+        <div class="cipher-top-right">
+          <span class="cipher-meta">复制乱码密文即可分享 · 开头可自定义</span>
+          <div class="cipher-prefix">
+            <label class="cipher-prefix-label" for="prefixInput">密文开头</label>
+            <input type="text" id="prefixInput" class="ot-input" value="ANGUS1" maxlength="24" spellcheck="false" autocomplete="off" title="可自定义密文开头，留空则不加开头；仅作标记，不影响加密强度">
+            <button type="button" class="cipher-prefix-rand" id="prefixRandom" title="随机生成开头" aria-label="随机生成开头">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.1"/><path d="M20 4v7h-7"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="cipher-grid">
@@ -132,13 +153,13 @@
             <label class="ot-label" for="outputText" id="outputLabel">加密结果</label>
             <span class="cipher-count" id="outputCount">0 字</span>
           </div>
-          <textarea id="outputText" class="ot-textarea cipher-textarea mono" placeholder="点击「加密文字」后，结果会显示在这里…" readonly spellcheck="false" aria-live="polite"></textarea>
+          <textarea id="outputText" class="ot-textarea cipher-textarea mono han" placeholder="点击「加密文字」后，结果会显示在这里…" readonly spellcheck="false" aria-live="polite"></textarea>
           <div class="cipher-out-actions">
             <button type="button" class="ot-btn soft" id="copyBtn" disabled>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6.2A1.2 1.2 0 0 1 6.2 5H15"/></svg>
               复制结果
             </button>
-            <span class="cipher-tip" id="outputTip">密文以 <code>ANGUS1:</code> 开头</span>
+            <span class="cipher-tip" id="outputTip">密文为中文生僻字乱码，开头可自定义</span>
           </div>
         </div>
       </div>
@@ -148,16 +169,16 @@
 
     <div class="cipher-notes">
       <div class="cipher-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6l-7-3Z"/></svg>
-        <div><strong>只在本地处理</strong><span>加解密全部在你当前的浏览器内完成，文字、密码不会上传或写入任何存储。</span></div>
-      </div>
-      <div class="cipher-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>
-        <div><strong>加密方式</strong><span>AES-256-GCM 加密，PBKDF2（SHA-256，15 万次迭代）派生密钥，每次加密使用随机盐与 IV。</span></div>
+        <div><strong>如何加密</strong><span>输入文字与密码，点「加密文字」，复制生成的生僻字乱码发给对方即可。</span></div>
       </div>
       <div class="cipher-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
-        <div><strong>密码请另行告知</strong><span>密文和密码建议通过不同渠道发送；本工具不保存密码，遗失后无法找回原文。</span></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h5V2"/><path d="M20 7a8 8 0 1 0-2.3 10.1"/><path d="M9 12h6"/></svg>
+        <div><strong>如何解密</strong><span>切到「解密文字」，粘贴完整密文并输入相同密码，点「解密文字」。</span></div>
+      </div>
+      <div class="cipher-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+        <div><strong>开头与密码</strong><span>开头可自定义、留空则不加；密码不会保存，忘记后无法找回。</span></div>
       </div>
     </div>
   </main>
@@ -168,13 +189,28 @@
   (function () {
     'use strict';
 
-    var PREFIX = 'ANGUS1:';
+    var DEFAULT_PREFIX = 'ANGUS1';
     var ITERATIONS = 150000;
     var SALT_LEN = 16;
     var IV_LEN = 12;
     var TAG_LEN = 16;
+    var MIN_LEN = SALT_LEN + IV_LEN + TAG_LEN;
+    var LEGACY_B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+    var RAND_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var encoder = new TextEncoder();
     var decoder = new TextDecoder();
+
+    /* 密文字表：取 CJK 扩展 A 区（生僻字）连续 256 字，一个字节对应一个汉字。
+       表固定不变，只做字节与字符的可逆映射，不影响加密强度。 */
+    var HAN_ALPHABET = '';
+    var HAN_MAP = Object.create(null);
+    (function () {
+      for (var i = 0; i < 256; i++) {
+        var ch = String.fromCharCode(0x3400 + i);
+        HAN_ALPHABET += ch;
+        HAN_MAP[ch] = i;
+      }
+    })();
 
     var els = {
       modeBtns: Array.prototype.slice.call(document.querySelectorAll('.cipher-top [data-mode]')),
@@ -188,6 +224,8 @@
       inputCount: document.getElementById('inputCount'),
       outputCount: document.getElementById('outputCount'),
       outputTip: document.getElementById('outputTip'),
+      prefix: document.getElementById('prefixInput'),
+      prefixRandom: document.getElementById('prefixRandom'),
       runBtn: document.getElementById('runBtn'),
       runLabel: document.getElementById('runLabel'),
       clearBtn: document.getElementById('clearBtn'),
@@ -237,15 +275,6 @@
       }
     }
 
-    function bytesToB64(bytes) {
-      var bin = '';
-      var chunk = 0x8000;
-      for (var i = 0; i < bytes.length; i += chunk) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-      }
-      return btoa(bin);
-    }
-
     function b64ToBytes(text) {
       var bin = atob(text);
       var out = new Uint8Array(bin.length);
@@ -253,6 +282,81 @@
         out[i] = bin.charCodeAt(i);
       }
       return out;
+    }
+
+    /* 只用于兼容旧版 ANGUS1: + Base64 密文，新密文统一走 bytesToHan */
+    function bytesToHan(bytes) {
+      var out = '';
+      for (var i = 0; i < bytes.length; i++) {
+        out += HAN_ALPHABET.charAt(bytes[i]);
+      }
+      return out;
+    }
+
+    function isHanBody(body) {
+      if (!body) {
+        return false;
+      }
+      for (var i = 0; i < body.length; i++) {
+        if (!(body.charAt(i) in HAN_MAP)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function hanToBytes(body) {
+      var out = new Uint8Array(body.length);
+      for (var i = 0; i < body.length; i++) {
+        out[i] = HAN_MAP[body.charAt(i)];
+      }
+      return out;
+    }
+
+    function getPrefix() {
+      return els.prefix.value.replace(/[:：\s]/g, '').slice(0, 24);
+    }
+
+    /* 开头可自定义：以第一个冒号后的内容为准，只要后面是合法密文就自动识别，
+       因此换设备、改开头后仍能解密；也兼容旧版 Base64 密文。 */
+    function parseCipher(raw) {
+      var compact = raw.replace(/\s+/g, '');
+      if (!compact) {
+        throw { code: 'FORMAT' };
+      }
+      var body = compact;
+      var idx = compact.search(/[:：]/);
+      if (idx >= 0) {
+        var tail = compact.slice(idx + 1);
+        if (isHanBody(tail) || LEGACY_B64.test(tail)) {
+          body = tail;
+        }
+      }
+      var bytes;
+      if (isHanBody(body)) {
+        bytes = hanToBytes(body);
+      } else if (LEGACY_B64.test(body) && body.length % 4 === 0) {
+        try {
+          bytes = b64ToBytes(body);
+        } catch (e) {
+          throw { code: 'FORMAT' };
+        }
+      } else {
+        throw { code: 'FORMAT' };
+      }
+      if (bytes.length < MIN_LEN) {
+        throw { code: 'FORMAT' };
+      }
+      return bytes;
+    }
+
+    function looksLikeCipher(text) {
+      try {
+        parseCipher(text);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function hasCrypto() {
@@ -277,7 +381,7 @@
       });
     }
 
-    function encryptText(plain, password) {
+    function encryptText(plain, password, prefix) {
       var salt = window.crypto.getRandomValues(new Uint8Array(SALT_LEN));
       var iv = window.crypto.getRandomValues(new Uint8Array(IV_LEN));
       return deriveKey(password, salt, 'encrypt').then(function (key) {
@@ -288,27 +392,16 @@
         out.set(salt, 0);
         out.set(iv, SALT_LEN);
         out.set(cipher, SALT_LEN + IV_LEN);
-        return PREFIX + bytesToB64(out);
+        return (prefix ? prefix + ':' : '') + bytesToHan(out);
       });
     }
 
     function decryptText(cipherText, password) {
-      var raw = cipherText.trim();
-      if (raw.slice(0, PREFIX.length) !== PREFIX) {
-        return Promise.reject({ code: 'FORMAT' });
-      }
-      var body = raw.slice(PREFIX.length).replace(/\s+/g, '');
-      if (!body) {
-        return Promise.reject({ code: 'FORMAT' });
-      }
       var bytes;
       try {
-        bytes = b64ToBytes(body);
+        bytes = parseCipher(cipherText);
       } catch (e) {
-        return Promise.reject({ code: 'FORMAT' });
-      }
-      if (bytes.length < SALT_LEN + IV_LEN + TAG_LEN) {
-        return Promise.reject({ code: 'FORMAT' });
+        return Promise.reject(e);
       }
       var salt = bytes.slice(0, SALT_LEN);
       var iv = bytes.slice(SALT_LEN, SALT_LEN + IV_LEN);
@@ -353,7 +446,8 @@
       setBusy(true);
       setStatus('info', mode === 'encrypt' ? '正在加密，请稍候…' : '正在解密，请稍候…');
 
-      var task = mode === 'encrypt' ? encryptText(text, password) : decryptText(text, password);
+      var prefix = getPrefix();
+      var task = mode === 'encrypt' ? encryptText(text, password, prefix) : decryptText(text, password);
       task.then(function (result) {
         els.output.value = result;
         els.copyBtn.disabled = false;
@@ -362,7 +456,7 @@
           if (password.length < 8) {
             setStatus('warn', '已加密。当前密码少于 8 位，建议使用更长的密码并妥善保存；忘记密码将无法恢复。');
           } else {
-            setStatus('ok', '加密完成。复制以 ANGUS1: 开头的密文发给对方，密码请通过其他渠道告知。');
+            setStatus('ok', '加密完成。复制这串生僻字乱码' + (prefix ? '（以「' + prefix + ':」开头）' : '') + '发给对方，密码请通过其他渠道告知。');
           }
         } else {
           setStatus('ok', '解密完成。');
@@ -370,7 +464,7 @@
       }).catch(function (err) {
         var code = err && err.code;
         if (code === 'FORMAT') {
-          setStatus('error', '密文格式不正确：请确认内容以 ANGUS1: 开头、复制完整且未被改动。');
+          setStatus('error', '密文格式不正确：请确认复制了完整的中文生僻字乱码密文，且未被改动。');
         } else if (code === 'DECRYPT') {
           setStatus('error', '解密失败：密码不正确，或密文不完整 / 已被修改。');
         } else {
@@ -393,22 +487,24 @@
       });
 
       var moved = false;
-      if (mode === 'decrypt' && els.output.value.trim().indexOf(PREFIX) === 0) {
+      if (mode === 'decrypt' && looksLikeCipher(els.output.value)) {
         els.input.value = els.output.value.trim();
         resetOutput();
         moved = true;
       }
 
-      els.inputLabel.textContent = mode === 'encrypt' ? '待加密文字' : '密文（以 ANGUS1: 开头）';
+      els.inputLabel.textContent = mode === 'encrypt' ? '待加密文字' : '密文（生僻字乱码）';
       els.outputLabel.textContent = mode === 'encrypt' ? '加密结果' : '解密结果';
       els.input.placeholder = mode === 'encrypt'
         ? '在这里输入或粘贴要加密的文字…'
-        : '粘贴以 ANGUS1: 开头的密文，可包含换行…';
+        : '粘贴中文生僻字乱码密文，开头可自定义，也可包含换行…';
+      els.input.classList.toggle('han', mode === 'decrypt');
+      els.output.classList.toggle('han', mode === 'encrypt');
       els.output.placeholder = mode === 'encrypt'
         ? '点击「加密文字」后，结果会显示在这里…'
         : '点击「解密文字」后，原文会显示在这里…';
-      els.outputTip.innerHTML = mode === 'encrypt'
-        ? '密文以 <code>ANGUS1:</code> 开头'
+      els.outputTip.textContent = mode === 'encrypt'
+        ? '密文为中文生僻字乱码，开头可自定义'
         : '解密结果仅显示在本地，不会保存';
       els.pwHint.textContent = mode === 'encrypt' ? '建议 8 位以上，包含字母与数字' : '输入加密时使用的密码';
       els.password.placeholder = mode === 'encrypt' ? '输入加密密码' : '输入解密密码';
@@ -496,19 +592,20 @@
       }
     });
 
-    els.password.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        run();
+    function randomPrefix() {
+      var out = '';
+      if (hasCrypto()) {
+        var buf = window.crypto.getRandomValues(new Uint8Array(6));
+        for (var i = 0; i < buf.length; i++) {
+          out += RAND_CHARS.charAt(buf[i] % RAND_CHARS.length);
+        }
+      } else {
+        for (var j = 0; j < 6; j++) {
+          out += RAND_CHARS.charAt(Math.floor(Math.random() * RAND_CHARS.length));
+        }
       }
-    });
-
-    els.input.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        run();
-      }
-    });
+      return out;
+    }
 
     els.pwToggle.addEventListener('click', function () {
       var showing = els.password.type === 'text';
@@ -520,7 +617,30 @@
       els.password.focus();
     });
 
+    els.prefix.addEventListener('input', function () {
+      var clean = els.prefix.value.replace(/[:：\s]/g, '').slice(0, 24);
+      if (clean !== els.prefix.value) {
+        els.prefix.value = clean;
+      }
+    });
+
+    els.prefixRandom.addEventListener('click', function () {
+      els.prefix.value = randomPrefix();
+      els.prefix.focus();
+      toast('已随机生成密文开头');
+    });
+
+    [els.input, els.password, els.prefix].forEach(function (field) {
+      field.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          run();
+        }
+      });
+    });
+
     /* ---------- 启动 ---------- */
+    els.prefix.value = els.prefix.value || DEFAULT_PREFIX;
     updateCounts();
   })();
   </script>
