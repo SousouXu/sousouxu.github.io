@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
   <title>鼠绘板 | Angus</title>
   <!-- 主题同步：独立访问跟随站点主题，嵌入工作台时实时跟随父页面 -->
-  <script src="../js/tool-theme.js?v=20270101b"></script>
+  <script src="../js/tool-theme.js?v=20270101c"></script>
   <style>
     :root{
       color-scheme:light;
@@ -400,8 +400,24 @@ document.addEventListener('DOMContentLoaded', function () {
     '#1f2733', '#ffffff', '#e5484d', '#ff6b35', '#f5a623', '#f7d154', '#46a758', '#2cc5a4',
     '#3b6ef6', '#6366f1', '#a855f7', '#ec4899', '#8b5a2b', '#d9a066', '#9aa4b2', '#000000'
   ];
+  // 画布底色本地记忆（纸面 / 透明）：与站点主题设置一样写入 localStorage，刷新后保持
+  const STORAGE_BG = 'sousou-paint-bg';
+  function readStoredBg() {
+    try {
+      return localStorage.getItem(STORAGE_BG) === 'checker' ? 'checker' : 'white';
+    } catch (e) {
+      return 'white';
+    }
+  }
+  function saveBg(bg) {
+    try {
+      localStorage.setItem(STORAGE_BG, bg);
+    } catch (e) {
+      /* 隐私模式下无法写入时忽略，仅本次会话生效 */
+    }
+  }
   const state = {
-    tool: 'pen', color: '#1f2733', penSize: 6, eraserSize: 24, bg: 'white',
+    tool: 'pen', color: '#1f2733', penSize: 6, eraserSize: 24, bg: readStoredBg(),
     sizeLocked: false,
     recent: [], drawing: false, lastPoint: null, lastMid: null,
     undoStack: [], redoStack: []
@@ -771,7 +787,9 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', () => {
       state.bg = btn.dataset.bg;
       canvas.className = state.bg;
+      saveBg(state.bg);
       updateUI();
+      toast(state.bg === 'white' ? '画布底色：纸面，已记住' : '画布底色：透明，已记住');
     });
   });
   colorPicker.addEventListener('input', e => setColor(e.target.value));
@@ -840,6 +858,7 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', scheduleResize);
   window.addEventListener('load', function () { resizeCanvas(); });
   if (window.ResizeObserver) new ResizeObserver(scheduleResize).observe(document.getElementById('canvasFrame'));
+  canvas.className = state.bg;
   setColor(THEME_INK[theme], false);
   renderRecent();
   updateUI();

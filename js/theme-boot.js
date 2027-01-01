@@ -10,24 +10,24 @@
 
     var root = document.documentElement;
 
-    /* ---------- 主题 ---------- */
-    var mode = 'system';
+    /* ---------- 主题（默认自动：06:00–18:00 白天，其余时间黑夜） ---------- */
+    var mode = 'auto';
     var theme = 'dark';
     try {
         var saved = localStorage.getItem('sousou-theme');
         if (saved === 'light' || saved === 'dark' || saved === 'auto' || saved === 'system') {
             mode = saved;
         }
-        if (mode === 'light' || mode === 'dark') {
-            theme = mode;
-        } else if (mode === 'auto') {
-            var h = new Date().getHours();
-            theme = (h >= 6 && h < 18) ? 'light' : 'dark';
-        } else if (window.matchMedia) {
-            theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
     } catch (e) {
-        theme = 'dark';
+        mode = 'auto';
+    }
+    if (mode === 'light' || mode === 'dark') {
+        theme = mode;
+    } else if (mode === 'auto') {
+        var h = new Date().getHours();
+        theme = (h >= 6 && h < 18) ? 'light' : 'dark';
+    } else if (window.matchMedia) {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-theme-mode', mode);

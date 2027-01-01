@@ -29,9 +29,9 @@
                 return saved;
             }
         } catch (e) {
-            /* 隐私模式或 file:// 读取失败时按跟随系统处理 */
+            /* 隐私模式或 file:// 读取失败时按默认「自动」处理 */
         }
-        return 'system';
+        return 'auto';
     }
 
     function resolveTheme(mode) {

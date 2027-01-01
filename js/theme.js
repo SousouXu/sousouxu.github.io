@@ -1,8 +1,8 @@
 /*
  * 外观设置：主题模式（白天 / 黑夜 / 自动 / 跟随系统）+ 背景图切换（本地预设 / 网络图片）
- * - 主题与背景设置保存在 localStorage，首屏由 index.html 内联脚本同步应用，避免闪屏
+ * - 主题与背景设置保存在 localStorage，首屏由 js/theme-boot.js 同步应用，避免闪屏
+ * - 默认（未设置过时）使用「自动」模式：06:00–18:00 白天，其余时间黑夜
  * - 白天 / 黑夜：强制对应主题
- * - 自动：06:00–18:00 白天，其余时间黑夜，每分钟检查一次
  * - 跟随系统：响应系统浅色 / 深色设置并实时跟随变化
  * - 背景图：可选默认或 3 张原创生成壁纸，也可粘贴任意网络图片链接（http/https 或 data:image）
  */
@@ -34,7 +34,7 @@
         if (saved === 'light' || saved === 'dark' || saved === 'auto' || saved === 'system') {
             return saved;
         }
-        return 'system';
+        return 'auto';
     }
 
     function resolveTheme(mode) {
