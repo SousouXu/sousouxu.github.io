@@ -180,7 +180,7 @@ input {
     gap: 12px;
 }
 
-/* 侧栏顶部工具行：左「主页」键；桌面端隐藏菜单统一由顶栏菜单键负责 */
+/* 侧栏顶部工具行：左「主页」键、右「向左尖括号」隐藏键 */
 .side-tools {
     display: flex;
     align-items: center;
@@ -275,8 +275,8 @@ input {
 }
 
 .side-close {
-    /* 桌面端隐藏：与顶栏菜单键融合为一个（仅移动端抽屉需要单独关闭键） */
-    display: none;
+    /* 侧栏右上角：向左尖括号隐藏侧栏（移动端同样用于关闭抽屉） */
+    display: grid;
     flex: none;
     width: 36px;
     height: 36px;
@@ -296,8 +296,8 @@ input {
 }
 
 .side-close svg {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
 }
 
 /* 搜索框 */
@@ -618,7 +618,8 @@ html[data-theme="light"] .theme-ico.is-moon {
     border: 1px solid var(--panel-border);
     background: var(--chip-bg);
     color: var(--text-dim);
-    display: grid;
+    /* 向右尖括号展开键：桌面仅在侧栏收起时显示，移动端为抽屉打开键 */
+    display: none;
     place-items: center;
     cursor: pointer;
     transition: color 0.25s, border-color 0.25s, background-color 0.25s;
@@ -866,6 +867,11 @@ html[data-theme="light"] .theme-ico.is-moon {
     }
 
     html.side-collapsed .top-back {
+        display: grid;
+    }
+
+    /* 侧栏收起后：主页键旁边出现向右尖括号，用于重新展开 */
+    html.side-collapsed .menu-btn {
         display: grid;
     }
 }
