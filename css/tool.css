@@ -784,6 +784,49 @@ html[data-theme="light"] .theme-ico.is-moon {
     pointer-events: none;
 }
 
+/* 加载完成后停止旋转，避免隐藏的加载层持续占用主线程 */
+.frame-wrap.is-ready .spinner {
+    animation: none;
+}
+
+/* 切换工具时的入场过渡：新面板轻微淡入上移，标题同步过渡 */
+.frame-wrap.is-entering {
+    animation: tool-frame-in 0.26s var(--ease);
+}
+
+@keyframes tool-frame-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.current.is-swapping {
+    animation: tool-title-in 0.26s var(--ease);
+}
+
+@keyframes tool-title-in {
+    from {
+        opacity: 0.25;
+        transform: translateY(3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 切换后程序化聚焦标题用于键盘滚动与读屏播报，不显示焦点框 */
+.current-title:focus {
+    outline: none;
+}
+
 .spinner {
     width: 18px;
     height: 18px;

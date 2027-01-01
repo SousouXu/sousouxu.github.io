@@ -4,7 +4,9 @@
  * - 左侧菜单切换工具，右侧 iframe 载入对应工具页（带 ?embed=1，隐藏工具页自带标题）
  * - 工具按需创建并缓存，切换不重复加载；普通模式下自动撑开 iframe 高度，
  *   body.toolset-fill 铺满模式下 iframe 撑满工作区（如鼠绘板）
- * - 支持 ?tool=xxx 深链与浏览器前进/后退
+ * - 支持 ?tool=xxx 深链：地址栏随当前工具更新（replaceState），刷新 / 分享保持当前工具，
+ *   但不会因切换工具反复堆叠浏览历史，浏览器「返回」可直接退出工具集回到导航页
+ * - 切换工具时回到页面顶部、新面板淡入过渡、焦点移到工具标题，操作更连贯
  * - 侧边栏：桌面端可隐藏并记忆状态（localStorage: sousou-sidebar），移动端为抽屉菜单
  * - 主题与站点共用 localStorage 键 sousou-theme，白天 / 黑夜 / 自动 / 跟随系统保持一致
  */
@@ -101,6 +103,7 @@
     var menuEl = document.getElementById('toolMenu');
     var menuEmpty = document.getElementById('menuEmpty');
     var menuCount = document.getElementById('menuCount');
+    var currentBox = document.querySelector('.current');
     var currentKicker = document.getElementById('currentKicker');
     var currentTitle = document.getElementById('currentTitle');
     var currentDesc = document.getElementById('currentDesc');
@@ -247,8 +250,9 @@
             btn.title = tool.name;
 
             btn.addEventListener('click', function () {
-                selectTool(tool.id, { push: true });
+                // 先收起移动端抽屉，再切换工具并回到顶部，避免抽屉遮挡切换动画
                 closeMenu();
+                selectTool(tool.id, { user: true });
             });
 
             menuEl.appendChild(btn);
@@ -309,16 +313,43 @@
         }
     }
 
-    function pushToolUrl(id, replace) {
+    // 仅同步地址栏，不新增历史记录：切换工具不污染浏览器「返回」栈
+    function syncToolUrl(id) {
         var url = '?tool=' + encodeURIComponent(id);
         try {
-            if (replace) {
-                window.history.replaceState({ tool: id }, '', url);
-            } else {
-                window.history.pushState({ tool: id }, '', url);
-            }
+            window.history.replaceState({ tool: id }, '', url);
         } catch (e) {
             /* file:// 等环境可能禁止改写地址，忽略即可 */
+        }
+    }
+
+    function resetScroll() {
+        try {
+            window.scrollTo(0, 0);
+        } catch (e) {
+            root.scrollTop = 0;
+            body.scrollTop = 0;
+        }
+    }
+
+    // 重新触发一次入场动画（先移除类并强制回流，保证连续切换也能重播）
+    function replayAnimation(el, className) {
+        if (!el) {
+            return;
+        }
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+    }
+
+    function focusTitle() {
+        if (!currentTitle) {
+            return;
+        }
+        try {
+            currentTitle.focus({ preventScroll: true });
+        } catch (e) {
+            currentTitle.focus();
         }
     }
 
@@ -329,14 +360,12 @@
             return;
         }
 
-        // 重复点击当前工具：不重复入栈
+        // 重复点击当前工具：不重复切换，也不重复入栈
         if (currentId === tool.id && frames[tool.id]) {
             return;
         }
-        if (opts.push && currentId === tool.id) {
-            return;
-        }
 
+        var prevId = currentId;
         currentId = tool.id;
         var index = TOOLS.indexOf(tool);
 
@@ -354,6 +383,7 @@
         document.title = tool.name + ' | ' + SET.name + ' · Angus';
 
         ensureFrame(tool);
+        var activeRec = frames[tool.id];
 
         Object.keys(frames).forEach(function (key) {
             var rec = frames[key];
@@ -365,10 +395,18 @@
             }
         });
 
-        if (opts.replace) {
-            pushToolUrl(tool.id, true);
-        } else if (opts.push) {
-            pushToolUrl(tool.id, false);
+        syncToolUrl(tool.id);
+
+        // 真正的「切换」（非首次加载）：回到顶部 → 内容淡入 → 焦点移到新标题
+        if (prevId && prevId !== tool.id) {
+            resetScroll();
+            replayAnimation(activeRec.wrap, 'is-entering');
+            replayAnimation(currentBox, 'is-swapping');
+            if (opts.user || opts.focus) {
+                focusTitle();
+            }
+        } else if (opts.user) {
+            focusTitle();
         }
     }
 
@@ -394,6 +432,12 @@
         frame.title = tool.name;
         frame.setAttribute('loading', 'eager');
         frame.setAttribute('allowfullscreen', 'false');
+
+        wrap.addEventListener('animationend', function (e) {
+            if (e.target === wrap) {
+                wrap.classList.remove('is-entering');
+            }
+        });
 
         wrap.appendChild(loading);
         wrap.appendChild(frame);
@@ -508,20 +552,26 @@
         }
     }
 
-    // 首屏空闲时预载其余工具，切换时无需等待
+    // 首屏空闲时逐个错峰预载其余工具：
+    // 既能在切换时免等待，又避免多个工具页同时加载抢占主线程导致首次交互卡顿
     function preloadOthers() {
-        TOOLS.forEach(function (tool) {
-            if (!frames[tool.id]) {
-                ensureFrame(tool);
-            }
+        var pending = TOOLS.filter(function (tool) {
+            return !frames[tool.id];
         });
+        (function next() {
+            if (!pending.length) {
+                return;
+            }
+            ensureFrame(pending.shift());
+            window.setTimeout(next, 320);
+        })();
     }
 
     if (document.readyState === 'complete') {
-        window.setTimeout(preloadOthers, 500);
+        window.setTimeout(preloadOthers, 400);
     } else {
         window.addEventListener('load', function () {
-            window.setTimeout(preloadOthers, 500);
+            window.setTimeout(preloadOthers, 400);
         });
     }
 
@@ -618,10 +668,10 @@
         }
     }
 
-    /* ---------- 历史记录 ---------- */
+    /* ---------- 历史记录（兼容旧版本推送过的 ?tool= 历史条目） ---------- */
     window.addEventListener('popstate', function (e) {
         var id = (e.state && e.state.tool) || getToolFromUrl() || DEFAULT_TOOL;
-        selectTool(id);
+        selectTool(id, { focus: true });
     });
 
     /* ---------- 初始化 ---------- */
@@ -629,7 +679,14 @@
     filterMenu();
     applyTheme(getMode());
     syncMenuBtn();
+    if (currentBox) {
+        currentBox.addEventListener('animationend', function (e) {
+            if (e.target === currentBox) {
+                currentBox.classList.remove('is-swapping');
+            }
+        });
+    }
 
     var initial = getToolFromUrl();
-    selectTool(findTool(initial) ? initial : DEFAULT_TOOL, { replace: true });
+    selectTool(findTool(initial) ? initial : DEFAULT_TOOL);
 })();
