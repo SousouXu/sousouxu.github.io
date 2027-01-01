@@ -1,0 +1,397 @@
+/* ==========================================================================
+   工具页主题适配
+   - 默认（无 data-theme 或 data-theme="light"）：保持原有浅色外观，不做改动
+   - html[data-theme="dark"]：切换为与导航页一致的深色配色
+   由 js/tool-theme.js 负责写入 data-theme：
+   - 被电子工具集工作台以 iframe 嵌入时，实时跟随父页面（工作台）主题
+   - 独立访问时读取站点 localStorage(sousou-theme)，与导航页同步
+   ========================================================================== */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --t-bg: #12141c;
+    --t-surface: #191c27;
+    --t-surface-2: #1b1f2c;
+    --t-surface-3: #222636;
+    --t-input: #141722;
+    --t-border: #343a4d;
+    --t-border-soft: #2a2f40;
+    --t-border-faint: #242838;
+    --t-text: #e7e9f2;
+    --t-text-2: #cbd1e2;
+    --t-text-3: #aab2c8;
+    --t-text-4: #8d95ab;
+    --t-blue: #60a5fa;
+    --t-blue-soft: rgba(59, 130, 246, 0.14);
+    --t-blue-line: rgba(96, 165, 250, 0.38);
+    --t-green-soft: rgba(16, 185, 129, 0.14);
+    --t-green-line: rgba(74, 222, 128, 0.38);
+    --t-red-soft: rgba(239, 68, 68, 0.14);
+    --t-red-line: rgba(248, 113, 113, 0.38);
+    --t-yellow-soft: rgba(245, 158, 11, 0.14);
+    --t-yellow-line: rgba(251, 191, 36, 0.38);
+}
+
+/* ---------- 页面底色与正文 ---------- */
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.bg-gray-50 {
+    background-color: var(--t-bg) !important;
+    color: var(--t-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 背景色工具类 ---------- */
+html[data-theme="dark"] .bg-white {
+    background-color: var(--t-surface) !important;
+}
+
+html[data-theme="dark"] .bg-gray-50 {
+    background-color: var(--t-surface-2) !important;
+}
+
+html[data-theme="dark"] .bg-gray-100 {
+    background-color: var(--t-surface-3) !important;
+}
+
+html[data-theme="dark"] .bg-blue-50 {
+    background-color: var(--t-blue-soft) !important;
+}
+
+html[data-theme="dark"] .bg-green-50 {
+    background-color: var(--t-green-soft) !important;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+    background-color: var(--t-red-soft) !important;
+}
+
+html[data-theme="dark"] .bg-yellow-50 {
+    background-color: var(--t-yellow-soft) !important;
+}
+
+html[data-theme="dark"] .bg-angus\/10 {
+    background-color: rgba(96, 165, 250, 0.14) !important;
+}
+
+html[data-theme="dark"] .bg-angus\/5 {
+    background-color: rgba(96, 165, 250, 0.08) !important;
+}
+
+/* ---------- 文字颜色工具类 ---------- */
+html[data-theme="dark"] .text-gray-800 {
+    color: #e8eaf3 !important;
+}
+
+html[data-theme="dark"] .text-gray-700 {
+    color: var(--t-text-2) !important;
+}
+
+html[data-theme="dark"] .text-gray-600 {
+    color: var(--t-text-3) !important;
+}
+
+html[data-theme="dark"] .text-gray-500 {
+    color: var(--t-text-4) !important;
+}
+
+html[data-theme="dark"] .text-gray-400 {
+    color: #7c859c !important;
+}
+
+html[data-theme="dark"] .text-blue-700 {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .text-blue-800 {
+    color: #bfdbfe !important;
+}
+
+html[data-theme="dark"] .text-blue-600 {
+    color: var(--t-blue) !important;
+}
+
+html[data-theme="dark"] .text-green-800 {
+    color: #86efac !important;
+}
+
+html[data-theme="dark"] .text-red-700 {
+    color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .text-yellow-800 {
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .text-angus,
+html[data-theme="dark"] .text-primary {
+    color: var(--t-blue) !important;
+}
+
+html[data-theme="dark"] .text-success {
+    color: #34d399 !important;
+}
+
+html[data-theme="dark"] .text-warning {
+    color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] .text-danger {
+    color: #f87171 !important;
+}
+
+html[data-theme="dark"] .text-info {
+    color: #22d3ee !important;
+}
+
+/* ---------- 边框与分隔线 ---------- */
+html[data-theme="dark"] .border-gray-300 {
+    border-color: var(--t-border) !important;
+}
+
+html[data-theme="dark"] .border-gray-200 {
+    border-color: var(--t-border-soft) !important;
+}
+
+html[data-theme="dark"] .border-gray-100 {
+    border-color: var(--t-border-faint) !important;
+}
+
+html[data-theme="dark"] .border-blue-200 {
+    border-color: var(--t-blue-line) !important;
+}
+
+html[data-theme="dark"] .border-green-200 {
+    border-color: var(--t-green-line) !important;
+}
+
+html[data-theme="dark"] .border-red-200 {
+    border-color: var(--t-red-line) !important;
+}
+
+html[data-theme="dark"] .border-yellow-200 {
+    border-color: var(--t-yellow-line) !important;
+}
+
+html[data-theme="dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--t-border-soft) !important;
+}
+
+html[data-theme="dark"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--t-border-faint) !important;
+}
+
+html[data-theme="dark"] .hover\:bg-gray-50:hover {
+    background-color: #232838 !important;
+}
+
+html[data-theme="dark"] .ring-offset-white {
+    --tw-ring-offset-color: var(--t-bg);
+}
+
+html[data-theme="dark"] .btn:focus {
+    --tw-ring-offset-color: var(--t-bg);
+}
+
+/* ---------- 卡片 ---------- */
+html[data-theme="dark"] .card {
+    background-color: var(--t-surface) !important;
+    border: 1px solid var(--t-border-soft) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .card:hover {
+    border-color: #3a4259 !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ---------- 按钮 ---------- */
+html[data-theme="dark"] .btn-outline {
+    background-color: transparent !important;
+    border-color: var(--t-border) !important;
+    color: var(--t-text-2) !important;
+}
+
+html[data-theme="dark"] .btn-outline:hover {
+    background-color: #232838 !important;
+    color: var(--t-text) !important;
+}
+
+html[data-theme="dark"] .btn-outline:disabled {
+    opacity: 0.45;
+}
+
+html[data-theme="dark"] .btn-primary {
+    background-color: #3b82f6 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .btn-primary:hover {
+    background-color: #2563eb !important;
+}
+
+/* ---------- 表单控件 ---------- */
+html[data-theme="dark"] .form-label {
+    color: var(--t-text-2) !important;
+}
+
+html[data-theme="dark"] .form-input,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] .unit-select,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--t-input) !important;
+    border-color: var(--t-border) !important;
+    color: var(--t-text) !important;
+}
+
+html[data-theme="dark"] .form-input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #6e7891 !important;
+}
+
+html[data-theme="dark"] select option {
+    background-color: var(--t-surface);
+    color: var(--t-text);
+}
+
+html[data-theme="dark"] .input-disabled,
+html[data-theme="dark"] .form-input:disabled,
+html[data-theme="dark"] .form-select:disabled,
+html[data-theme="dark"] .unit-select:disabled {
+    background-color: #1a1d29 !important;
+    border-color: var(--t-border-faint) !important;
+    color: #7f879d !important;
+}
+
+/* NTC 锁定/求解字段（脚本使用内联样式标色，这里换成对应的暗色） */
+html[data-theme="dark"] input[style*="#f0fdf4"] {
+    background-color: #12301f !important;
+    border-color: #2f7d4f !important;
+    color: #86efac !important;
+}
+
+html[data-theme="dark"] input[style*="#f9fafb"] {
+    background-color: #1a1d29 !important;
+    border-color: var(--t-border-faint) !important;
+    color: #7f879d !important;
+}
+
+/* ---------- 结果、公式与签名 ---------- */
+html[data-theme="dark"] .formula {
+    background-color: var(--t-surface-2) !important;
+    color: var(--t-text-2);
+    border: 1px solid var(--t-border-faint);
+}
+
+html[data-theme="dark"] .result-value {
+    color: var(--t-blue) !important;
+}
+
+html[data-theme="dark"] .angus-signature {
+    color: var(--t-blue) !important;
+}
+
+html[data-theme="dark"] .tbl-scroll {
+    border-color: var(--t-border-soft) !important;
+}
+
+/* ---------- 参考表（NTC） ---------- */
+html[data-theme="dark"] .reftable th {
+    background-color: var(--t-surface-3) !important;
+    color: var(--t-text-3) !important;
+}
+
+html[data-theme="dark"] .reftable td {
+    border-bottom-color: var(--t-border-faint) !important;
+    color: var(--t-text-2) !important;
+}
+
+html[data-theme="dark"] .reftable tbody tr:nth-child(even) {
+    background-color: var(--t-surface-2) !important;
+}
+
+html[data-theme="dark"] .reftable tbody tr.hi {
+    background-color: var(--t-blue-soft) !important;
+    color: var(--t-blue) !important;
+}
+
+/* ---------- 各工具自定义类 ---------- */
+html[data-theme="dark"] .actual-vout-note {
+    background-color: var(--t-blue-soft) !important;
+    color: var(--t-text-2) !important;
+}
+
+html[data-theme="dark"] .unit-chip {
+    background-color: var(--t-surface-3) !important;
+    color: var(--t-text-3) !important;
+}
+
+html[data-theme="dark"] .vout-lower {
+    color: var(--t-blue) !important;
+}
+
+html[data-theme="dark"] .vout-perfect {
+    color: #34d399 !important;
+}
+
+/* ---------- 示意图 / 曲线图（内联 SVG 的 fill、stroke 适配） ---------- */
+html[data-theme="dark"] svg text[fill="#1f2937"] {
+    fill: #e8eaf3 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#6b7280"] {
+    fill: #9aa3b8 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#8a94a0"] {
+    fill: #7d86a0 !important;
+}
+
+html[data-theme="dark"] svg line[stroke="#c9d2da"] {
+    stroke: #3a4157 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#1f6b1f"] {
+    fill: #4ade80 !important;
+}
+
+html[data-theme="dark"] svg circle[fill="#1f6b1f"] {
+    fill: #4ade80 !important;
+}
+
+html[data-theme="dark"] svg line[stroke="#1f6b1f"] {
+    stroke: #4ade80 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#c0392b"] {
+    fill: #f87171 !important;
+}
+
+html[data-theme="dark"] svg circle[fill="#c0392b"] {
+    fill: #f87171 !important;
+}
+
+html[data-theme="dark"] svg line[stroke="#c0392b"] {
+    stroke: #f87171 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#2563eb"] {
+    fill: #60a5fa !important;
+}
+
+html[data-theme="dark"] svg path[stroke="#2563eb"] {
+    stroke: #60a5fa !important;
+}
+
+html[data-theme="dark"] svg rect[fill="#fff"] {
+    fill: #1b1e2b !important;
+}
+
+html[data-theme="dark"] svg line[stroke="#64748b"] {
+    stroke: #94a3b8 !important;
+}
+
+html[data-theme="dark"] svg text[fill="#64748b"] {
+    fill: #94a3b8 !important;
+}

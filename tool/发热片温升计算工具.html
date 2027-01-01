@@ -85,9 +85,23 @@
       }
     }
   </style>
+
+  <!-- 嵌入模式：被电子工具集工作台以 ?embed=1 载入时隐藏页面自带标题 -->
+  <style>
+    html.is-embed body { min-height: 0 !important; }
+    html.is-embed .container { padding-top: 1.25rem !important; }
+    html.is-embed .container > header { display: none !important; }
+  </style>
+
+  <!-- 主题同步：独立访问跟随站点主题，嵌入工作台时实时跟随父页面 -->
+  <link rel="stylesheet" href="../css/tool-theme.css">
+  <script src="../js/tool-theme.js"></script>
 </head>
 
 <body class="bg-gray-50 min-h-screen">
+  <script>
+    if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('is-embed');
+  </script>
   <div class="container mx-auto px-4 py-8">
     <!-- 页面标题 - Angus标识 -->
     <header class="text-center mb-8 relative">
