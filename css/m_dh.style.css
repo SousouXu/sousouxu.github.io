@@ -363,6 +363,16 @@ body {
     display: none;
 }
 
+/* 面板与触发器之间的透明桥接区：鼠标从按钮滑到面板时不会判定为移出菜单 */
+.tool-menu-panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.85em;
+    height: 0.85em;
+}
+
 .tool-menu-item {
     display: flex;
     align-items: center;
@@ -425,6 +435,107 @@ body {
     font-size: 11.5px;
     color: var(--text-muted);
     white-space: nowrap;
+}
+
+/* ---------- Angus工具集：二级子菜单（悬停电子 / 办公工具集展开具体工具） ---------- */
+.tool-menu-group {
+    position: relative;
+    display: flex;
+}
+
+.tool-menu-group > .tool-menu-item {
+    flex: 1 1 auto;
+}
+
+.tool-sub-arrow {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding-left: 0.45em;
+    opacity: 0.5;
+    transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
+}
+
+.tool-menu-group.is-open > .tool-menu-item,
+.tool-menu-group > .tool-menu-item:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.tool-menu-group.is-open > .tool-menu-item .tool-sub-arrow {
+    opacity: 0.95;
+    transform: translateX(2px);
+}
+
+.tool-submenu {
+    position: absolute;
+    top: -0.45em;
+    left: calc(100% + 0.5em);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: max-content;
+    min-width: 13.5em;
+    max-width: 18em;
+    padding: 0.4em;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), var(--glass-inner);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: settings-pop 0.16s var(--ease);
+}
+
+.tool-submenu[hidden] {
+    display: none;
+}
+
+/* 与父菜单项之间的透明桥接区：鼠标横穿间隙时不会收起 */
+.tool-submenu::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -0.55em;
+    width: 0.55em;
+}
+
+.tool-submenu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.5em 0.65em;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.3;
+    color: var(--nav-text) !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.tool-submenu-link::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+}
+
+.tool-submenu-link:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.tool-submenu-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
 }
 
 .site-menu .menu-actions {
@@ -1095,6 +1206,42 @@ body {
 
     .tool-menu-item {
         padding: 0.65em 0.7em;
+    }
+
+    /* 移动端无悬停：子菜单直接内联展开在对应工具集下方 */
+    .tool-menu-group {
+        flex-direction: column;
+    }
+
+    .tool-sub-arrow {
+        display: none;
+    }
+
+    .tool-submenu,
+    .tool-submenu[hidden] {
+        position: static;
+        display: flex;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        margin: 2px 0 6px 2.75em;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        animation: none;
+    }
+
+    .tool-submenu::before {
+        display: none;
+    }
+
+    .tool-submenu-link {
+        padding: 0.42em 0.5em;
+        font-size: 13px;
     }
 
     .site-menu .menu-actions {

@@ -269,6 +269,7 @@
     var toolToggle = document.getElementById('toolMenuToggle');
     var toolPanel = document.getElementById('toolMenuPanel');
     var toolItems = toolPanel ? Array.prototype.slice.call(toolPanel.querySelectorAll('.tool-menu-item')) : [];
+    var toolGroups = toolPanel ? Array.prototype.slice.call(toolPanel.querySelectorAll('.tool-menu-group')) : [];
 
     function isToolMenuOpen() {
         return !!(toolPanel && !toolPanel.hidden);
@@ -280,6 +281,20 @@
         }
         toolPanel.hidden = !open;
         toolToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) {
+            // 收起主面板时一并重置二级子菜单
+            toolGroups.forEach(function (group) {
+                var sub = group.querySelector('.tool-submenu');
+                var trigger = group.querySelector('.tool-menu-item');
+                if (sub) {
+                    sub.hidden = true;
+                }
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+                group.classList.remove('is-open');
+            });
+        }
         if (open) {
             setSettingsOpen(false);
         } else if (returnFocus) {
@@ -288,10 +303,205 @@
     }
 
     if (toolToggle && toolPanel) {
-        // 点击只展开 / 收起下拉菜单，不再直接跳转页面
+        var toolMenuCloseTimer = null;
+        var toolMenuByHover = false;
+
+        function cancelToolMenuClose() {
+            if (toolMenuCloseTimer) {
+                clearTimeout(toolMenuCloseTimer);
+                toolMenuCloseTimer = null;
+            }
+        }
+
+        function scheduleToolMenuClose() {
+            // 已有收起计时则不重置：鼠标持续在菜单外移动时也会按时收起
+            if (toolMenuCloseTimer) {
+                return;
+            }
+            toolMenuCloseTimer = setTimeout(function () {
+                toolMenuCloseTimer = null;
+                if (isToolMenuOpen()) {
+                    toolMenuByHover = false;
+                    setToolMenuOpen(false);
+                }
+            }, 260);
+        }
+
+        function closeToolMenuNow() {
+            cancelToolMenuClose();
+            if (isToolMenuOpen()) {
+                toolMenuByHover = false;
+                setToolMenuOpen(false);
+            }
+        }
+
+        // 鼠标移入即自动展开；悬停期间不收起（触屏不处理，避免干扰点击）
+        if (toolMenu) {
+            toolMenu.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'touch') {
+                    return;
+                }
+                cancelToolMenuClose();
+                if (!isToolMenuOpen()) {
+                    toolMenuByHover = true;
+                    setToolMenuOpen(true);
+                }
+            });
+
+            toolMenu.addEventListener('pointerleave', function (e) {
+                if (e.pointerType === 'touch') {
+                    return;
+                }
+                scheduleToolMenuClose();
+            });
+        }
+
+        // 鼠标移到弹出面板上时保持展开（面板在触发器下方，中间有间隙）
+        toolPanel.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') {
+                return;
+            }
+            cancelToolMenuClose();
+        });
+
+        // 兜底：鼠标只要在菜单外移动就收起（覆盖 pointerleave 丢失的情况：
+        // 从菜单直接移出窗口、点击链接打开新标签导致焦点切换等）
+        document.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch' || !isToolMenuOpen()) {
+                return;
+            }
+            if (toolMenu && toolMenu.contains(e.target)) {
+                cancelToolMenuClose();
+                return;
+            }
+            scheduleToolMenuClose();
+        });
+
+        // 鼠标离开页面 / 窗口失焦时立即收起，避免菜单残留
+        document.documentElement.addEventListener('mouseleave', closeToolMenuNow);
+        window.addEventListener('blur', closeToolMenuNow);
+
+        // 二级子菜单：悬停 / 聚焦「电子工具集 / 办公工具集」时展开其下的具体工具
+        function setToolSubOpen(group, open) {
+            var sub = group.querySelector('.tool-submenu');
+            var trigger = group.querySelector('.tool-menu-item');
+            if (!sub || !trigger) {
+                return;
+            }
+            sub.hidden = !open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            group.classList.toggle('is-open', open);
+        }
+
+        function closeOtherSubs(current) {
+            toolGroups.forEach(function (g) {
+                if (g !== current) {
+                    setToolSubOpen(g, false);
+                }
+            });
+        }
+
+        toolGroups.forEach(function (group) {
+            var sub = group.querySelector('.tool-submenu');
+            var trigger = group.querySelector('.tool-menu-item');
+            if (!sub || !trigger) {
+                return;
+            }
+            var subCloseTimer = null;
+            var subLinks = Array.prototype.slice.call(sub.querySelectorAll('.tool-submenu-link'));
+
+            function cancelSubClose() {
+                if (subCloseTimer) {
+                    clearTimeout(subCloseTimer);
+                    subCloseTimer = null;
+                }
+            }
+
+            function scheduleSubClose() {
+                cancelSubClose();
+                subCloseTimer = setTimeout(function () {
+                    subCloseTimer = null;
+                    setToolSubOpen(group, false);
+                }, 220);
+            }
+
+            group.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'touch') {
+                    return;
+                }
+                cancelSubClose();
+                closeOtherSubs(group);
+                setToolSubOpen(group, true);
+            });
+
+            group.addEventListener('pointerleave', function (e) {
+                if (e.pointerType === 'touch') {
+                    return;
+                }
+                scheduleSubClose();
+            });
+
+            // 键盘聚焦到父项时同步展开子菜单；→ 进入子菜单首项
+            trigger.addEventListener('focus', function () {
+                cancelSubClose();
+                closeOtherSubs(group);
+                setToolSubOpen(group, true);
+            });
+
+            trigger.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cancelSubClose();
+                    closeOtherSubs(group);
+                    setToolSubOpen(group, true);
+                    if (subLinks.length) {
+                        subLinks[0].focus();
+                    }
+                }
+            });
+
+            // 子菜单内：↑/↓ 移动，← 返回父项
+            sub.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!subLinks.length) {
+                        return;
+                    }
+                    var idx = subLinks.indexOf(document.activeElement);
+                    var next = e.key === 'ArrowDown'
+                        ? (idx + 1) % subLinks.length
+                        : (idx <= 0 ? subLinks.length - 1 : idx - 1);
+                    subLinks[next].focus();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setToolSubOpen(group, false);
+                    trigger.focus();
+                }
+            });
+
+            // 点击具体工具项后收起整个面板
+            subLinks.forEach(function (link) {
+                link.addEventListener('click', function () {
+                    setToolMenuOpen(false);
+                });
+            });
+        });
+
+        // 点击展开 / 收起；悬停展开状态下点击保持展开，再次点击才收起
         toolToggle.addEventListener('click', function (e) {
             e.stopPropagation();
-            setToolMenuOpen(!isToolMenuOpen());
+            cancelToolMenuClose();
+            if (!isToolMenuOpen()) {
+                toolMenuByHover = false;
+                setToolMenuOpen(true);
+            } else if (toolMenuByHover) {
+                toolMenuByHover = false;
+            } else {
+                setToolMenuOpen(false);
+            }
         });
 
         // 键盘：↑/↓ 直接进入菜单并聚焦首 / 末项

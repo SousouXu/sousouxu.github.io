@@ -26,7 +26,7 @@
     <link rel="icon" type="image/svg+xml" href="img/brand-mark.svg?v=20270101k">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=20270101k">
     <link rel="stylesheet" href="css/semantic.min.css">
-    <link rel="stylesheet" href="css/m_dh.style.css?v=20270101d">
+    <link rel="stylesheet" href="css/m_dh.style.css?v=20270102d">
     <script src="js/theme-boot.js?v=20270101l"></script>
 </head>
 
@@ -57,32 +57,58 @@
                     </svg>
                 </button>
                 <div class="tool-menu-panel" id="toolMenuPanel" role="menu" aria-label="Angus工具集" hidden>
-                    <a class="tool-menu-item" role="menuitem" href="tool.html" target="_blank" rel="noopener">
-                        <span class="tool-menu-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                <path d="M13 2 4.5 13.2c-.3.4 0 .9.5.9H11l-1 7.9c-.1.6.7.9 1 .4l8.5-11.2c.3-.4 0-.9-.5-.9H13l1-7.9c.1-.6-.7-.9-1-.4Z"></path>
+                    <div class="tool-menu-group">
+                        <a class="tool-menu-item" role="menuitem" href="tool.html" target="_blank" rel="noopener"
+                           aria-haspopup="true" aria-expanded="false">
+                            <span class="tool-menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                    <path d="M13 2 4.5 13.2c-.3.4 0 .9.5.9H11l-1 7.9c-.1.6.7.9 1 .4l8.5-11.2c.3-.4 0-.9-.5-.9H13l1-7.9c.1-.6-.7-.9-1-.4Z"></path>
+                                </svg>
+                            </span>
+                            <span class="tool-menu-text">
+                                <strong>电子工具集</strong>
+                                <em>电源、电池、温升等硬件设计计算工具</em>
+                            </span>
+                            <svg class="tool-sub-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none"
+                                 stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 6 6 6-6 6"></path>
                             </svg>
-                        </span>
-                        <span class="tool-menu-text">
-                            <strong>电子工具集</strong>
-                            <em>电源 / NTC / 电池 / 温升计算</em>
-                        </span>
-                    </a>
-                    <a class="tool-menu-item" role="menuitem" href="office.html" target="_blank" rel="noopener">
-                        <span class="tool-menu-icon tool-menu-icon--office" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="7" width="18" height="13" rx="2.5"></rect>
-                                <path d="M9 7V5.4A1.4 1.4 0 0 1 10.4 4h3.2A1.4 1.4 0 0 1 15 5.4V7"></path>
-                                <path d="M3 12.4h18"></path>
-                                <path d="M12 11v2.6"></path>
+                        </a>
+                        <div class="tool-submenu" role="menu" aria-label="电子工具" hidden>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/电源IC电压计算工具.html" target="_blank" rel="noopener">电源IC电压计算工具</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/NTC热敏电阻计算器.html" target="_blank" rel="noopener">NTC热敏电阻计算器</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/电池续航计算工具.html" target="_blank" rel="noopener">电池续航计算工具</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/发热片温升计算工具.html" target="_blank" rel="noopener">发热片温升计算工具</a>
+                        </div>
+                    </div>
+                    <div class="tool-menu-group">
+                        <a class="tool-menu-item" role="menuitem" href="office.html" target="_blank" rel="noopener"
+                           aria-haspopup="true" aria-expanded="false">
+                            <span class="tool-menu-icon tool-menu-icon--office" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="7" width="18" height="13" rx="2.5"></rect>
+                                    <path d="M9 7V5.4A1.4 1.4 0 0 1 10.4 4h3.2A1.4 1.4 0 0 1 15 5.4V7"></path>
+                                    <path d="M3 12.4h18"></path>
+                                    <path d="M12 11v2.6"></path>
+                                </svg>
+                            </span>
+                            <span class="tool-menu-text">
+                                <strong>办公工具集</strong>
+                                <em>文字加密、文本对比、图片压缩等办公工具</em>
+                            </span>
+                            <svg class="tool-sub-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none"
+                                 stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 6 6 6-6 6"></path>
                             </svg>
-                        </span>
-                        <span class="tool-menu-text">
-                            <strong>办公工具集</strong>
-                            <em>鼠绘板 · 更多工具陆续加入</em>
-                        </span>
-                    </a>
+                        </a>
+                        <div class="tool-submenu" role="menu" aria-label="办公工具" hidden>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/鼠绘板.html" target="_blank" rel="noopener">鼠绘板</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/文字加密工具.html" target="_blank" rel="noopener">文字加密工具</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/文本对比工具.html" target="_blank" rel="noopener">文本对比工具</a>
+                            <a class="tool-submenu-link" role="menuitem" href="tool/图片压缩转换工具.html" target="_blank" rel="noopener">图片压缩转换工具</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -332,7 +358,7 @@ var _hmt = _hmt || [];
 <!--搜索引擎-->
 <script src="js/search.js?v=20270101m"></script>
 <!--主题切换：白天 / 黑夜 / 自动 / 跟随系统-->
-<script src="js/theme.js?v=20270101l"></script>
+<script src="js/theme.js?v=20270102d"></script>
 <!--引入不蒜子计数（显式 https，避免本地 file:// 预览时协议相对地址失效）-->
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 <script>
