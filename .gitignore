@@ -3,11 +3,6 @@
 
 # 依赖与构建产物
 node_modules/
-pc/node_modules/
-pc/src-tauri/target/
-pc/src-tauri/gen/schemas/
-pc/web/site/
-pc/.cache/
 
 # 本地工作区记忆
 .workbuddy/
